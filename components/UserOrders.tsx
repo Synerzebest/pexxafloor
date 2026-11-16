@@ -3,7 +3,7 @@
 import { toast } from "sonner";
 import { CUSTOMER_ADDRESS_EDITABLE_STATUSES } from "@/lib/orderAddress";
 import { isOrderPaid } from "@/types/OrderType";
-import { VAT_RATE } from "@/lib/pricing/vat";
+import { formatEuro } from "@/lib/pricing/vat";
 import { Price } from "@/components/ui/Price";
 import { useEffect, useMemo, useState } from "react";
 import { createBrowserClient } from "@supabase/ssr";
@@ -198,11 +198,13 @@ export default function UserOrders() {
                       </span>
                       <PaymentBadge paid={isOrderPaid(order)} label={tc(`paymentStatus.${isOrderPaid(order) ? "paid" : "unpaid"}`)} />
                     </div>
-                    {/* orders.total is VAT included */}
-                    <Price
-                      exclVat={Number(order.total) / (1 + VAT_RATE)}
-                      className="text-xl font-bold tracking-tight text-gray-950"
-                    />
+                    {/* Amount actually paid: always VAT included, for every customer */}
+                    <p className="text-right">
+                      <span className="block text-xl font-bold tracking-tight text-gray-950 tabular-nums">
+                        {formatEuro(Number(order.total), locale)}
+                      </span>
+                      <span className="text-xs font-medium text-gray-500">{tc("totalInclVat")}</span>
+                    </p>
                   </div>
                 </div>
 

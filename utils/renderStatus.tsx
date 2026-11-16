@@ -31,7 +31,7 @@ const STATUS_CONFIG: Record<
 > = {
   // First fulfilment step; whether the order is paid is shown by renderPaymentStatus
   paid: {
-    label: "Confirmée",
+    label: "En validation",
     icon: <CheckCircleOutlined />,
     bg: "#f3f4f6",
     text: "#374151",

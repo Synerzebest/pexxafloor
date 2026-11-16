@@ -56,7 +56,7 @@ export default function OrdersAdminPage() {
           />
           <Select value={filterStatus} onChange={setFilterStatus} className="w-full sm:w-48">
             <Select.Option value="all">Toutes</Select.Option>
-            <Select.Option value="paid">Confirmées</Select.Option>
+            <Select.Option value="paid">En validation</Select.Option>
             <Select.Option value="preparing">En préparation</Select.Option>
             <Select.Option value="verification">En vérification</Select.Option>
             <Select.Option value="packed">Emballées</Select.Option>

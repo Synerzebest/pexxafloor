@@ -80,7 +80,7 @@
       "viewItems": "View items",
       "orderCount": "{count, plural, one {# order} other {# orders}}", "itemCount": "{count, plural, one {# item} other {# items}}", "loadingOrders": "Loading orders", "noOrdersDescription": "Your orders will appear here once you have completed your first purchase.", "orderNumber": "Order", "includedProducts": "Included products", "installationSpacing": "spacing", "quantityShort": "Qty", "backHome": "Back to home",
       "paymentStatus": { "paid": "Paid", "unpaid": "Unpaid" },
-      "orderStatus": { "paid": "Confirmed", "preparing": "Preparing", "verification": "Under verification", "packed": "Packed", "ready": "Ready", "delivering": "Out for delivery", "delivered": "Delivered", "cancelled": "Cancelled" }
+      "orderStatus": { "paid": "Pending validation", "preparing": "Preparing", "verification": "Under verification", "packed": "Packed", "ready": "Ready", "delivering": "Out for delivery", "delivered": "Delivered", "cancelled": "Cancelled" }
     },
     "FAQ": {
       "title": { "first": "Frequently asked", "second": "questions" },

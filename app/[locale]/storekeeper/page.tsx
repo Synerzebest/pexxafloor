@@ -114,7 +114,7 @@ export default function StorekeeperPage() {
           style={{ width: 200 }}
         >
           <Option value="">Toutes</Option>
-          <Option value="paid">Confirmées</Option>
+          <Option value="paid">En validation</Option>
           <Option value="preparing">En préparation</Option>
           <Option value="verification">En vérification</Option>
           <Option value="packed">Emballées</Option>

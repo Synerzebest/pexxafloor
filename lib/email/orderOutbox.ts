@@ -37,14 +37,11 @@ async function makeRequest(entry: OutboxEntry, config: ReturnType<typeof emailCo
   const { data, error } = await supabaseServer.auth.admin.getUserById(entry.payload.user_id);
   if (error || !data.user?.email) throw new Error("Unable to find the order owner's email");
 
-  // The queued snapshot has no address: read it from the order for the "out for delivery" email
-  let shippingAddress: ShippingAddress | undefined;
-  if (entry.payload.status === "delivering") {
-    const { data: order, error: orderError } = await supabaseServer.from("orders")
-      .select("client_name, address, postal_code, city, country").eq("id", entry.order_id).maybeSingle();
-    if (orderError) throw new Error("Unable to load the delivery address");
-    shippingAddress = order ?? undefined;
-  }
+  // The queued snapshot has no address: read the current one from the order (every email shows it)
+  const { data: order, error: orderError } = await supabaseServer.from("orders")
+    .select("client_name, address, postal_code, city, country").eq("id", entry.order_id).maybeSingle();
+  if (orderError) throw new Error("Unable to load the delivery address");
+  const shippingAddress: ShippingAddress | undefined = order ?? undefined;
 
   return {
     from: config.from, to: data.user.email, replyTo: config.replyTo,

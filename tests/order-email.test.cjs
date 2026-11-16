@@ -59,7 +59,7 @@ function harness({ providerError = false, cached = null, dbError = false } = {})
     rpc: async () => ({data: claimed ? [] : (claimed = true, [entry]), error:dbError ? {} : null}),
     from: () => ({
       update: values => {updates.push(values);const query={eq:()=>query,then: resolve=>resolve({error:null})};return query;},
-      select: () => {const query={eq:()=>query,is:async()=>({count:providerError?1:0,error:null})};return query;},
+      select: () => {const query={eq:()=>query,is:async()=>({count:providerError?1:0,error:null}),maybeSingle:async()=>({data:{client_name:'Jean Dupont',address:'Rue de la Loi 16',postal_code:'1000',city:'Bruxelles',country:'Belgique'},error:null})};return query;},
     }),
   };
   class Resend { constructor() {this.emails={send:async (request, options)=>{sends.push({request,options});return providerError?{data:null,error:{name:'validation_error'}}:{data:{id:'resend-1'},error:null};}};} }
@@ -73,6 +73,9 @@ test('send to the owner, persist the exact request and acknowledge only after ac
   assert.equal(result.sent,1);assert.equal(result.failed,0);
   assert.equal(h.sends[0].request.to,'actual-customer@example.com');
   assert.equal(h.sends[0].request.from,config.RESEND_FROM_EMAIL);
+  // every order email shows the delivery address and how to change it
+  assert.ok(h.sends[0].request.html.includes('Rue de la Loi 16'));
+  assert.ok(h.sends[0].request.html.includes('editAddress='));
   assert.equal(h.sends[0].options.idempotencyKey,'order-event/event-1');
   assert.equal(h.updates[0].request_payload,h.sends[0].request);
   assert.equal(h.updates[1].resend_id,'resend-1');

@@ -80,7 +80,7 @@
       "viewItems": "Artikelen bekijken",
       "orderCount": "{count, plural, one {# bestelling} other {# bestellingen}}", "itemCount": "{count, plural, one {# artikel} other {# artikelen}}", "loadingOrders": "Bestellingen laden", "noOrdersDescription": "Uw bestellingen verschijnen hier zodra u uw eerste aankoop hebt voltooid.", "orderNumber": "Bestelling", "includedProducts": "Inbegrepen producten", "installationSpacing": "afstand", "quantityShort": "Aantal", "backHome": "Terug naar home",
       "paymentStatus": { "paid": "Betaald", "unpaid": "Niet betaald" },
-      "orderStatus": { "paid": "Bevestigd", "preparing": "In voorbereiding", "verification": "In controle", "packed": "Verpakt", "ready": "Klaar", "delivering": "Onderweg", "delivered": "Geleverd", "cancelled": "Geannuleerd" }
+      "orderStatus": { "paid": "In validatie", "preparing": "In voorbereiding", "verification": "In controle", "packed": "Verpakt", "ready": "Klaar", "delivering": "Onderweg", "delivered": "Geleverd", "cancelled": "Geannuleerd" }
     },
     "FAQ": {
       "title": { "first": "Veelgestelde", "second": "vragen" },

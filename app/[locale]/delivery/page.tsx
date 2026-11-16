@@ -1,5 +1,6 @@
 "use client";
 
+import { statusLabel } from "@/utils/renderStatus";
 import { useEffect, useState } from "react";
 import { Table, Select, Space, message, Tooltip, Modal, InputNumber, Form, Button } from "antd";
 import type { ColumnsType } from "antd/es/table";
@@ -11,12 +12,16 @@ import { generateDeliveryNote as buildDeliveryNote } from "@/utils/pdfUtils";
 import { renderStatus } from "@/utils/renderStatus"
 import { Order } from "@/types/OrderType";
 
+// Order workflow, in display order (same labels as the status badges)
+const DELIVERY_STATUS_FILTERS = ["paid", "preparing", "packed", "ready", "delivering", "delivered"];
+
 export default function StorekeeperPage() {
   const supabase = createClientComponentClient();
 
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(false);
-  const [statusFilter, setStatusFilter] = useState<string>("packed");
+  // Delivery staff mostly work on orders out for delivery
+  const [statusFilter, setStatusFilter] = useState<string>("delivering");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [currentOrder, setCurrentOrder] = useState<Order | null>(null);
   const [form] = Form.useForm();
@@ -284,11 +289,7 @@ export default function StorekeeperPage() {
             value={statusFilter}
             onChange={(value) => setStatusFilter(value)}
             options={[
-              { label: "En préparation", value: "preparing" },
-              { label: "Confirmées", value: "paid" },
-              { label: "Validées", value: "validated" },
-              { label: "Prêtes", value: "ready" },
-              { label: "Emballées", value: "packed"},
+              ...DELIVERY_STATUS_FILTERS.map((status) => ({ label: statusLabel(status), value: status })),
               { label: "Toutes", value: "" },
             ]}
             style={{ width: 200 }}
