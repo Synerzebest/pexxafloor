@@ -3,7 +3,7 @@
 import { swapLocaleInPath, type SupportedLocale } from "@/lib/locale";
 import LanguageSwitcher from "./LanguageSwitcher";
 import { Price } from "@/components/ui/Price";
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { usePathname, useRouter } from 'next/navigation';
@@ -26,6 +26,8 @@ type Translatable = {
   name_nl: string;
   name_en: string;
 };
+
+const MENU_OPEN_DELAY_MS = 200;
 
 export default function Navbar() {
   const locale = useLocale() as SupportedLocale;
@@ -51,6 +53,26 @@ export default function Navbar() {
   const { categories, loading } = useStoreData();
   const { isPro, loading: profileLoading } = useUserProfile();
   const [hoveredCat, setHoveredCat] = useState<string | null>(null);
+  // Hover intent: the mega menu only opens if the pointer stays on a category,
+  // so crossing the bar on the way to the page does not flash it open
+  const openTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const clearOpenTimer = () => {
+    if (openTimer.current) clearTimeout(openTimer.current);
+    openTimer.current = null;
+  };
+  const hoverCategory = (id: string) => {
+    clearOpenTimer();
+    if (hoveredCat) {
+      setHoveredCat(id); // menu already open: switching category stays instant
+      return;
+    }
+    openTimer.current = setTimeout(() => setHoveredCat(id), MENU_OPEN_DELAY_MS);
+  };
+  const closeMenu = () => {
+    clearOpenTimer();
+    setHoveredCat(null);
+  };
+  useEffect(() => clearOpenTimer, []);
   const [openMobileCat, setOpenMobileCat] = useState<string | null>(null);
   const [openMobileSub, setOpenMobileSub] = useState<string | null>(null);
   const [contactOpen, setContactOpen] = useState(false);
@@ -220,7 +242,7 @@ export default function Navbar() {
       {!loading && (
         <div
           className="hidden md:block bg-gray-800 relative"
-          onMouseLeave={() => setHoveredCat(null)}
+          onMouseLeave={closeMenu}
         >
           {/* Ligne catégories */}
           <div className="flex gap-8 px-6">
@@ -228,7 +250,7 @@ export default function Navbar() {
               <div
                 key={cat.id}
                 className="py-1"
-                onMouseEnter={() => setHoveredCat(cat.id)}
+                onMouseEnter={() => hoverCategory(cat.id)}
               >
                 <Link
                   href={`/${locale}/categories/${cat.slug}`}
