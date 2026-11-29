@@ -92,7 +92,7 @@ export function PackGallery({ products }: Props) {
             </p>
           )}
 
-          <div className="grid max-h-48 w-full grid-cols-4 content-start gap-2 overflow-y-auto p-1">
+          <div className="grid max-h-48 w-full grid-cols-4 content-start gap-2 overflow-y-auto p-1 no-scrollbar">
             {uniqueGalleryProducts.map((p, idx) => {
               const selected = selectedIndex === idx;
 
