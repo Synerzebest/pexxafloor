@@ -500,6 +500,10 @@
       "productCount": "{count, plural, =0 {Geen producten} one {# product} other {# producten}}"
     },
     "Cart": {
+      "placeholderStreet": "bv. Wetstraat 16, 1000 Brussel",
+      "placeholderZip": "bv. 1000",
+      "placeholderCity": "bv. Brussel",
+      "placeholderCountry": "bv. België",
       "grossTotalExclVat": "Brutototaal excl. btw",
       "proDiscountExclVat": "Pro-korting excl. btw",
       "netTotalExclVat": "Nettototaal excl. btw",

@@ -61,6 +61,7 @@ function GoogleDeliveryAddressAutocomplete({
   onChange: (value: string) => void;
   onPlaceSelected: (data: AddressSelection) => void;
 }) {
+  const t = useTranslations("Cart");
   const { isLoaded, loadError } = useJsApiLoader({
     id: "pexxafloor-google-maps",
     googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || "",
@@ -74,8 +75,8 @@ function GoogleDeliveryAddressAutocomplete({
         type="text"
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        placeholder="Ex. 123 Rue du Tracé, 1000 Bruxelles"
-        className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-[15px] shadow-sm outline-none transition-all focus:border-orange-500 focus:ring-2 focus:ring-orange-500"
+        placeholder={t("placeholderStreet")}
+        className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-[15px] shadow-sm outline-none transition-all placeholder:text-gray-400 focus:border-orange-500 focus:ring-2 focus:ring-orange-500"
       />
     );
   }
@@ -121,8 +122,8 @@ function DeliveryAddressAutocomplete({
         type="text"
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        placeholder="Ex. 123 Rue du Tracé, 1000 Bruxelles"
-        className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-[15px] shadow-sm outline-none transition-all focus:border-orange-500 focus:ring-2 focus:ring-orange-500"
+        placeholder={t("placeholderStreet")}
+        className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-[15px] shadow-sm outline-none transition-all placeholder:text-gray-400 focus:border-orange-500 focus:ring-2 focus:ring-orange-500"
       />
       <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-gray-500">
         <span>{t("addressAutocompleteDisabled")}</span>
@@ -394,10 +395,10 @@ export default function CheckoutSection({ items, isPro }: Props) {
                 markAddressAsNew();
                 setPostalCode(e.target.value);
               }}
-              placeholder="1000"
+              placeholder={t("placeholderZip")}
               className="w-full border border-gray-200 rounded-xl px-3 py-2 text-[15px]
                          shadow-sm focus:ring-2 focus:ring-orange-500 focus:border-orange-500
-                         transition-all outline-none bg-white"
+                         transition-all outline-none bg-white placeholder:text-gray-400"
             />
           </div>
 
@@ -412,10 +413,10 @@ export default function CheckoutSection({ items, isPro }: Props) {
                 markAddressAsNew();
                 setCity(e.target.value);
               }}
-              placeholder="Bruxelles"
+              placeholder={t("placeholderCity")}
               className="w-full border border-gray-200 rounded-xl px-3 py-2 text-[15px]
                          shadow-sm focus:ring-2 focus:ring-orange-500 focus:border-orange-500
-                         transition-all outline-none bg-white"
+                         transition-all outline-none bg-white placeholder:text-gray-400"
             />
           </div>
 
@@ -430,10 +431,10 @@ export default function CheckoutSection({ items, isPro }: Props) {
                 markAddressAsNew();
                 setCountry(e.target.value);
               }}
-              placeholder="Belgique"
+              placeholder={t("placeholderCountry")}
               className="w-full border border-gray-200 rounded-xl px-3 py-2 text-[15px]
                          shadow-sm focus:ring-2 focus:ring-orange-500 focus:border-orange-500
-                         transition-all outline-none bg-white"
+                         transition-all outline-none bg-white placeholder:text-gray-400"
             />
           </div>
         </div>

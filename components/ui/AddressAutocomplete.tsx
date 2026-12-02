@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Autocomplete } from "@react-google-maps/api";
 import { useState, useRef } from "react";
 
@@ -38,6 +39,7 @@ export default function AddressAutocomplete({
     useState<google.maps.places.Autocomplete | null>(null);
 
   const inputRef = useRef<HTMLInputElement>(null);
+  const t = useTranslations("Cart");
 
   const onLoad = (auto: google.maps.places.Autocomplete) => {
     setAutocomplete(auto);
@@ -70,10 +72,10 @@ export default function AddressAutocomplete({
       <input
         ref={inputRef}
         type="text"
-        placeholder="Ex. 123 Rue du Tracé, 1000 Bruxelles"
+        placeholder={t("placeholderStreet")}
         className="w-full border border-gray-200 rounded-xl px-3 py-2 text-[15px]
                    shadow-sm focus:ring-2 focus:ring-orange-500 focus:border-orange-500
-                   transition-all outline-none bg-white"
+                   transition-all outline-none bg-white placeholder:text-gray-400"
         value={value}
         onChange={(e) => onChange(e.target.value)}
       />

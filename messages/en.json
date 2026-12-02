@@ -500,6 +500,10 @@
       "productCount": "{count, plural, =0 {No products} one {# product} other {# products}}"
     },
     "Cart": {
+      "placeholderStreet": "e.g. Rue de la Loi 16, 1000 Brussels",
+      "placeholderZip": "e.g. 1000",
+      "placeholderCity": "e.g. Brussels",
+      "placeholderCountry": "e.g. Belgium",
       "grossTotalExclVat": "Gross total excl. VAT",
       "proDiscountExclVat": "Pro discount excl. VAT",
       "netTotalExclVat": "Net total excl. VAT",
