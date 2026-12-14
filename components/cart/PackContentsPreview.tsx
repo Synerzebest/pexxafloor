@@ -84,7 +84,8 @@ export function PackContentsPreview({ pack }: { pack: PackItem }) {
                 </div>
                 {row.lineTotal > 0 ? (
                   <Price
-                    exclVat={row.lineTotal}
+                    exclVat={row.unit_price}
+                    quantity={row.quantity}
                     className="shrink-0 text-right text-xs font-semibold text-gray-700"
                     labelClassName="block text-[10px] font-normal text-gray-500"
                   />

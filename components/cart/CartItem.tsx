@@ -29,8 +29,8 @@ export default function CartItem({
 
   // PRO discount: shown for products and packs (base_total = pack retail price)
   const hasDiscount = basePrice > unitPrice;
-  const lineTotalHTVA = unitPrice * item.quantity;
-  const { getPackImage } = useStoreData();
+  const { getPackImage, getPackName } = useStoreData();
+  const packName = isProduct ? "" : getPackName(item.slug, locale);
   const imageSrc = isProduct ? item.product?.image || "/images/box.png" : getPackImage(item.slug);
   
   const key = isProduct ? item.product_id : item.id;
@@ -51,7 +51,7 @@ export default function CartItem({
           {imageSrc ? (
             <Image
               src={imageSrc}
-              alt={isProduct ? item.product?.name || "" : `Pack ${item.slug}`}
+              alt={isProduct ? item.product?.name || "" : packName}
               width={90}
               height={90}
               className="shrink-0 rounded-lg object-cover w-20 h-20 sm:w-[90px] sm:h-[90px]"
@@ -62,7 +62,7 @@ export default function CartItem({
 
           <div className="flex flex-col justify-center">
             <p className="font-semibold text-base sm:text-lg leading-tight">
-              {isProduct ? item.product?.name : `Pack ${item.slug}`}
+              {isProduct ? item.product?.name : packName}
             </p>
 
             {!isProduct && (
@@ -102,7 +102,8 @@ export default function CartItem({
             <div className="min-w-[125px] text-right">
               {/* Prix final */}
               <Price
-                exclVat={lineTotalHTVA}
+                exclVat={unitPrice}
+                quantity={item.quantity}
                 className="block font-semibold text-lg text-orange-600"
                 labelClassName="block text-xs font-medium text-gray-500"
               />
@@ -110,7 +111,8 @@ export default function CartItem({
               {/* Prix de base barré */}
               {hasDiscount && (
                 <Price
-                  exclVat={basePrice * item.quantity}
+                  exclVat={basePrice}
+                  quantity={item.quantity}
                   className="block text-xs text-gray-400 line-through"
                   labelClassName=""
                 />

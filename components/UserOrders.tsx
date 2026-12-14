@@ -76,7 +76,7 @@ function StatusIcon({ status }: { status: string }) {
 }
 
 export default function UserOrders() {
-  const { getPackImage } = useStoreData();
+  const { getPackImage, getPackName } = useStoreData();
   const locale = useLocale();
   const tc = useTranslations("Common");
   const supabase = useMemo(
@@ -227,17 +227,17 @@ export default function UserOrders() {
                         <div key={`${item.id}-${index}`} className="rounded-xl border border-gray-100 bg-white p-4">
                           <div className="flex items-center gap-4">
                             {getPackImage(item.slug) ? (
-                              <Image src={getPackImage(item.slug)!} alt={`Pack ${item.slug}`} width={72} height={72} className="h-16 w-16 shrink-0 rounded-xl bg-gray-50 object-cover" />
+                              <Image src={getPackImage(item.slug)!} alt={getPackName(item.slug, locale)} width={72} height={72} className="h-16 w-16 shrink-0 rounded-xl bg-gray-50 object-cover" />
                             ) : (
                               <div className="h-16 w-16 shrink-0 animate-pulse rounded-xl bg-gray-100" />
                             )}
                             <div className="min-w-0 flex-1">
                               <div className="flex items-start justify-between gap-3">
                                 <div>
-                                  <p className="font-semibold text-gray-900">Pack {item.slug}</p>
+                                  <p className="font-semibold text-gray-900">{item.names?.[locale as "fr"] || getPackName(item.slug, locale)}</p>
                                   <p className="mt-1 text-xs text-gray-500">{item.surface} m² · {tc("installationSpacing")} {item.pasDePose} cm · {item.tuyauType}</p>
                                 </div>
-                                <Price exclVat={item.total * item.quantity} className="shrink-0 text-right font-semibold text-gray-900" labelClassName="block text-xs font-normal text-gray-500" />
+                                <Price exclVat={item.total} quantity={item.quantity} className="shrink-0 text-right font-semibold text-gray-900" labelClassName="block text-xs font-normal text-gray-500" />
                               </div>
                             </div>
                           </div>
@@ -263,7 +263,7 @@ export default function UserOrders() {
                             <p className="truncate font-semibold text-gray-900">{item.product?.name || item.name || tc("product")}</p>
                             <p className="mt-1 text-sm text-gray-500">{tc("quantityShort")} {item.quantity}</p>
                           </div>
-                          <Price exclVat={(item.product?.price ?? item.price ?? 0) * item.quantity} className="shrink-0 text-right font-semibold text-gray-900" labelClassName="block text-xs font-normal text-gray-500" />
+                          <Price exclVat={item.product?.price ?? item.price ?? 0} quantity={item.quantity} className="shrink-0 text-right font-semibold text-gray-900" labelClassName="block text-xs font-normal text-gray-500" />
                         </div>
                       )
                     )}

@@ -76,7 +76,12 @@ const copy: Record<EmailLocale, { prefix: string; button: string; deliveryAddres
   },
 };
 
-export function buildOrderMessage(order: OrderEmailSnapshot, siteUrl: string, shippingAddress?: ShippingAddress) {
+export function buildOrderMessage(
+  order: OrderEmailSnapshot,
+  siteUrl: string,
+  shippingAddress?: ShippingAddress,
+  options: { customerIsPro?: boolean } = {}
+) {
   if (!sendsCustomerEmail(order.status)) throw new Error(`No customer email for status ${order.status}`);
   const status = order.status as Exclude<OrderEmailStatus, "packed">;
   const locale: EmailLocale = order.language === "fr" || order.language === "nl" ? order.language : "en";
@@ -130,6 +135,7 @@ export function buildOrderMessage(order: OrderEmailSnapshot, siteUrl: string, sh
         currentIndex: CUSTOMER_STEPS.indexOf(status),
       },
       cancelled: status === "cancelled",
+      pricesExclVat: options.customerIsPro === true,
       deliveryAddress: addressLines.length ? { label: t.deliveryAddress, lines: addressLines } : undefined,
       editAddress: addressChange,
       link,

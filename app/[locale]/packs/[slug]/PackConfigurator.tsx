@@ -413,12 +413,6 @@ export default function PackConfigurator({ introduction }: { introduction: React
     );
   }
 
-  function getName(slug: string) {
-    if (slug === "natte") return "plaques à plots"
-    else if (slug === "treillis") return "treillis"
-    else if (slug === "agrafe") return "agrafe"
-    return ""
-  }
 
   return (
     <>
@@ -478,6 +472,8 @@ export default function PackConfigurator({ introduction }: { introduction: React
               options={options}
               selectedOptions={selectedOptions}
               setSelectedOptions={setSelectedOptions}
+              quantities={quantities}
+              setQuantities={setQuantities}
             />
 
             <PackCalepinageOption

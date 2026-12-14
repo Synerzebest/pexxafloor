@@ -87,7 +87,16 @@ export function usePackProducts({
 
         setPackId(result.pack?.id || existingPack?.pack_id || savedQuote?.pack_id || null);
         setProducts(result.products || []);
-        setQuantities(nextQuantities);
+        // Recalculation (surface, spacing...) keeps the quantities the customer chose for options
+        setQuantities((previous) => {
+          if (shouldRestoreExisting || shouldRestoreQuote) return nextQuantities;
+          const keptOptionQuantities = Object.fromEntries(
+            optionLines
+              .filter((option: PackLineProduct) => Number(previous[option.id]) >= 1)
+              .map((option: PackLineProduct) => [option.id, previous[option.id]])
+          );
+          return { ...nextQuantities, ...keptOptionQuantities };
+        });
         setInitialQuantities(result.quantities || {});
         setIncluded(result.included || []);
         setOptions(optionLines);

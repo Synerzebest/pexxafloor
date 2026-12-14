@@ -159,7 +159,7 @@ function collectRows(order: Order): ProductRow[] {
     if (item.type === "pack") {
       const packQuantity = Math.max(1, Number(item.quantity) || 1);
       const title = [
-        `Pack ${String(item.slug || "").replace(/^\w/, (c: string) => c.toUpperCase())}`,
+        item.names?.fr || `Pack ${String(item.slug || "").replace(/^\w/, (c: string) => c.toUpperCase())}`,
         item.surface ? `${item.surface} m²` : null,
         item.tuyauType,
         packQuantity > 1 ? `x ${packQuantity}` : null,

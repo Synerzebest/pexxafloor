@@ -584,6 +584,9 @@
       "title": "Free with the purchase of this pack"
     },
     "PackOptions": {
+      "quantity": "Quantity",
+      "decrease": "Decrease quantity",
+      "increase": "Increase quantity",
       "title": "Available options (Add)"
     },
     "PackCalepinageOption": {

@@ -43,9 +43,13 @@ async function makeRequest(entry: OutboxEntry, config: ReturnType<typeof emailCo
   if (orderError) throw new Error("Unable to load the delivery address");
   const shippingAddress: ShippingAddress | undefined = order ?? undefined;
 
+  // PRO customers get HTVA amounts, everyone else TVAC (same rule as the site)
+  const { data: profile } = await supabaseServer.from("profiles")
+    .select("is_pro").eq("id", entry.payload.user_id).maybeSingle();
+
   return {
     from: config.from, to: data.user.email, replyTo: config.replyTo,
-    ...buildOrderMessage(entry.payload, config.siteUrl, shippingAddress),
+    ...buildOrderMessage(entry.payload, config.siteUrl, shippingAddress, { customerIsPro: profile?.is_pro === true }),
   };
 }
 

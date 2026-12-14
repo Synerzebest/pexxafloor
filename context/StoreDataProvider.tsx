@@ -4,7 +4,7 @@ import { createContext, useContext, useEffect, useState } from "react";
 import { supabase } from "@/lib/supabaseClient";
 import { Category } from "@/types/CategoryType";
 
-type PackImage = { slug: string; image_url: string | null };
+type PackRow = { slug: string; image_url: string | null; name_fr: string | null; name_nl: string | null; name_en: string | null };
 
 type StoreDataContextType = {
   categories: Category[];
@@ -12,6 +12,8 @@ type StoreDataContextType = {
   refetch: () => Promise<void>;
   /** Pack photo from the catalog; undefined while packs are still loading */
   getPackImage: (slug: string) => string | undefined;
+  /** Pack name from the catalog in the given language; "Pack <slug>" until packs are loaded */
+  getPackName: (slug: string, locale: string) => string;
 };
 
 const PACK_IMAGE_FALLBACK = "/images/box.png";
@@ -21,12 +23,13 @@ const StoreDataContext = createContext<StoreDataContextType>({
   loading: true,
   refetch: async () => {},
   getPackImage: () => undefined,
+  getPackName: (slug: string) => `Pack ${slug}`,
 });
 
 export function StoreDataProvider({ children }: { children: React.ReactNode }) {
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
-  const [packImages, setPackImages] = useState<Record<string, string | null> | null>(null);
+  const [packs, setPacks] = useState<Record<string, PackRow> | null>(null);
 
   const fetchCategories = async () => {
     setLoading(true);
@@ -58,17 +61,21 @@ export function StoreDataProvider({ children }: { children: React.ReactNode }) {
 
     supabase
       .from("packs")
-      .select("slug, image_url")
+      .select("slug, image_url, name_fr, name_nl, name_en")
       .then(({ data, error }) => {
         if (error) console.error("Erreur fetch packs:", error);
-        setPackImages(
-          Object.fromEntries(((data as PackImage[] | null) || []).map((pack) => [pack.slug, pack.image_url]))
-        );
+        setPacks(Object.fromEntries(((data as PackRow[] | null) || []).map((pack) => [pack.slug, pack])));
       });
   }, []);
 
   const getPackImage = (slug: string) =>
-    packImages === null ? undefined : packImages[slug] || PACK_IMAGE_FALLBACK;
+    packs === null ? undefined : packs[slug]?.image_url || PACK_IMAGE_FALLBACK;
+
+  const getPackName = (slug: string, locale: string) => {
+    const pack = packs?.[slug];
+    const name = pack?.[`name_${locale}` as "name_fr"] || pack?.name_fr;
+    return name || `Pack ${slug}`;
+  };
 
   return (
     <StoreDataContext.Provider
@@ -77,6 +84,7 @@ export function StoreDataProvider({ children }: { children: React.ReactNode }) {
         loading,
         refetch: fetchCategories,
         getPackImage,
+        getPackName,
       }}
     >
       {children}

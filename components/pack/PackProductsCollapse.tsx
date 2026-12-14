@@ -85,7 +85,7 @@ export function PackProductsCollapse({
                     {qty}
                   </span>{" "}
                   x {format(item.price)} ={" "}
-                  <Price exclVat={qty * item.price} className="font-bold" />
+                  <Price exclVat={item.price} quantity={qty} className="font-bold" />
                 </p>
               </div>
             ),

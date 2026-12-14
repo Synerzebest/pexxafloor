@@ -34,7 +34,9 @@ test('all customer statuses render in all languages on the configured domain', (
   const { buildOrderMessage } = loadModule('lib/email/orderMessage.ts');
   for (const language of ['fr','nl','en','unsupported']) {
     const locale = language === 'unsupported' ? 'en' : language;
-    const lineTotal = new Intl.NumberFormat(`${locale}-BE`, { style: 'currency', currency: 'EUR' }).format(20);
+    const euro = value => new Intl.NumberFormat(`${locale}-BE`, { style: 'currency', currency: 'EUR' }).format(value);
+    // 2 x 10.00 HTVA: retail customers see the TVAC line, PRO customers the HTVA line
+    const lineTotal = euro(24.2);
     for (const status of ['paid','preparing','ready','delivering','delivered','cancelled']) {
       const message = buildOrderMessage({...order, language, status}, config.NEXT_PUBLIC_URL);
       assert.ok(message.subject.startsWith('PexxaFloor'));
@@ -45,6 +47,9 @@ test('all customer statuses render in all languages on the configured domain', (
       assert.ok(message.text.includes('24.20 EUR'));
       assert.ok(!message.html.includes('undefined'));
     }
+    const proMessage = buildOrderMessage({...order, language, status: 'ready'}, config.NEXT_PUBLIC_URL, undefined, { customerIsPro: true });
+    assert.ok(proMessage.html.includes(euro(20)));
+    assert.ok(!proMessage.html.includes(euro(24.2)) || euro(24.2) === euro(20));
     // "packed" is an internal warehouse step: no customer email is ever built for it
     assert.throws(() => buildOrderMessage({...order, language, status: 'packed'}, config.NEXT_PUBLIC_URL));
   }

@@ -1,6 +1,7 @@
 "use client";
 
-import { formatEuro, toInclVat } from "@/lib/pricing/vat";
+import { useStoreData } from "@/context/StoreDataProvider";
+import { formatEuro, lineExclVatCents, lineInclVatCents } from "@/lib/pricing/vat";
 import { Price } from "@/components/ui/Price";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Plus, Minus, Trash2 } from "lucide-react";
@@ -14,17 +15,18 @@ export default function CartDrawer() {
   const { items, isOpen, closeCart, updateQuantity, removeFromCart } = useCart();
   const locale = useLocale();
   const t = useTranslations("CartDrawer");
+  const { getPackName } = useStoreData();
   const tc = useTranslations("Common");
 
 
-  const totalHTVA = items.reduce((acc, i) => {
-    if (i.type === "product") return acc + (i.product?.price ?? 0) * i.quantity;
-    if (i.type === "pack") return acc + i.total * i.quantity;
-    return acc;
-  }, 0);
-
+  // Totals are the exact sum of the lines, in cents, as charged at checkout
+  const lineUnits = items.map((i) => ({
+    unit: i.type === "product" ? i.product?.price ?? 0 : i.type === "pack" ? i.total : 0,
+    quantity: i.quantity,
+  }));
+  const totalHTVA = lineUnits.reduce((sum, l) => sum + lineExclVatCents(l.unit, l.quantity), 0) / 100;
   // "Mon panier" is the one place (with payment) where both totals are shown
-  const totalTVAC = toInclVat(totalHTVA);
+  const totalTVAC = lineUnits.reduce((sum, l) => sum + lineInclVatCents(l.unit, l.quantity), 0) / 100;
 
   return (
     <AnimatePresence>
@@ -97,7 +99,8 @@ export default function CartDrawer() {
                             <div className="text-right text-xs text-gray-500">
                               {t("lineTotal")}
                               <Price
-                                exclVat={priceHTVA * item.quantity}
+                                exclVat={priceHTVA}
+                                quantity={item.quantity}
                                 className="block text-lg font-semibold text-orange-600"
                                 labelClassName="text-xs font-normal text-gray-500"
                               />
@@ -143,7 +146,6 @@ export default function CartDrawer() {
 
                     // === PACK ===
                     if (item.type === "pack") {
-                      const packHTVA = item.total * item.quantity;
                       const editPackHref = `/${locale}/packs/${item.slug}?packId=${item.id}`;
 
                       return (
@@ -153,7 +155,7 @@ export default function CartDrawer() {
                         >
                           <div className="flex justify-between">
                             <p className="font-medium">
-                              Pack {item.slug} · {item.surface} m² · {item.tuyauType}
+                              {getPackName(item.slug, locale)} · {item.surface} m² · {item.tuyauType}
                             </p>
                             <button
                               onClick={() => removeFromCart(item.id)}
@@ -164,7 +166,7 @@ export default function CartDrawer() {
                             </button>
                           </div>
 
-                          <Price exclVat={packHTVA} className="text-orange-600 font-semibold text-lg" />
+                          <Price exclVat={item.total} quantity={item.quantity} className="text-orange-600 font-semibold text-lg" />
 
                           <PackContentsPreview pack={item} />
 

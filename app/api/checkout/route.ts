@@ -1,3 +1,4 @@
+import { unitInclVatCents } from "@/lib/pricing/vat";
 import { NextResponse } from "next/server";
 import Stripe from "stripe";
 import { supabaseServer } from "@/lib/supabaseServer";
@@ -15,11 +16,9 @@ const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
   apiVersion: "2025-07-30.basil",
 });
 
-const VAT_RATE = 0.21;
 
-function toVatIncludedCents(priceExcludingVat: number) {
-  return Math.round(priceExcludingVat * (1 + VAT_RATE) * 100);
-}
+// Same cents maths as every price shown on the site (lib/pricing/vat.ts)
+const toVatIncludedCents = unitInclVatCents;
 
 interface ShippingInfo {
   address: string;
@@ -282,6 +281,8 @@ export async function POST(req: Request) {
         normalizedItems.push({
           ...item,
           pack_id: pack.id,
+          // Catalog name at the time of the order (emails, delivery note, order history)
+          names: { fr: pack.name_fr, nl: pack.name_nl, en: pack.name_en },
           quantities: result.quantities,
           products: [
             ...result.products,

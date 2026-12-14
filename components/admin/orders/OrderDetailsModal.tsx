@@ -389,7 +389,7 @@ function ProductRow({ item, locale }: { item: ProductItem; locale: string }) {
 }
 
 function PackRow({ item, locale }: { item: PackItem; locale: string }) {
-  const { getPackImage } = useStoreData();
+  const { getPackImage, getPackName } = useStoreData();
   const [open, setOpen] = useState(false);
   const thumbnails = item.products.slice(0, 5);
   const hiddenCount = item.products.length - thumbnails.length;
@@ -403,7 +403,7 @@ function PackRow({ item, locale }: { item: PackItem; locale: string }) {
         </div>
         <div className="min-w-0 flex-1">
           <p className="font-semibold text-gray-900">
-            Pack {item.slug}
+            {item.names?.fr || getPackName(item.slug, "fr")}
             {item.quantity > 1 && <span className="font-normal text-gray-500"> × {item.quantity}</span>}
           </p>
           <p className="text-xs text-gray-500">

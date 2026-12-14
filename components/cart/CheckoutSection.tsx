@@ -1,6 +1,6 @@
 "use client";
 
-import { formatEuro } from "@/lib/pricing/vat";
+import { formatEuro, lineExclVatCents, lineInclVatCents } from "@/lib/pricing/vat";
 import { useEffect, useState } from "react";
 import { useLocale } from "next-intl";
 import { useTranslations } from "next-intl";
@@ -46,11 +46,7 @@ type SavedAddress = {
 };
 
 const GOOGLE_MAPS_LIBRARIES: Libraries = ["places"];
-const VAT_RATE = 0.21;
 
-function toVatIncludedCents(priceExcludingVat: number) {
-  return Math.round(priceExcludingVat * (1 + VAT_RATE) * 100);
-}
 
 function GoogleDeliveryAddressAutocomplete({
   value,
@@ -157,37 +153,29 @@ export default function CheckoutSection({ items, isPro }: Props) {
     isAddressValid,
   } = useCartCheckout();
 
-  const { baseTotal, finalTotal, finalTotalTVACCents } = items.reduce(
-    (acc, i: any) => {
-      if (i.type === "product") {
-        const quantity = Number(i.quantity || 0);
-        const baseUnitPrice = Number(i.base_price ?? i.product?.price ?? 0);
-        const finalUnitPrice = Number(i.unit_price ?? i.product?.price ?? 0);
-        const base = baseUnitPrice * quantity;
-        const final = finalUnitPrice * quantity;
-  
-        acc.baseTotal += base;
-        acc.finalTotal += final;
-        acc.baseTotalTVACCents += toVatIncludedCents(baseUnitPrice) * quantity;
-        acc.finalTotalTVACCents += toVatIncludedCents(finalUnitPrice) * quantity;
-      }
-  
-      if (i.type === "pack") {
-        const quantity = Number(i.quantity || 1);
-        const unitTotal = Number(i.total || 0);
-        // base_total: retail price before the PRO discount (sent by /api/cart/pricing)
-        const baseUnitTotal = Number(i.base_total ?? i.total ?? 0);
-        acc.baseTotal += baseUnitTotal * quantity;
-        acc.finalTotal += unitTotal * quantity;
-        acc.baseTotalTVACCents += toVatIncludedCents(baseUnitTotal) * quantity;
-        acc.finalTotalTVACCents += toVatIncludedCents(unitTotal) * quantity;
-      }
-  
-      return acc;
-    },
-    { baseTotal: 0, finalTotal: 0, baseTotalTVACCents: 0, finalTotalTVACCents: 0 }
+  // Everything in cents, line by line (unit price × quantity), exactly as Stripe charges it,
+  // so gross − discount = net and the TVAC total is the amount paid
+  const lines = items.map((i: any) =>
+    i.type === "pack"
+      ? {
+          quantity: Number(i.quantity || 1),
+          finalUnit: Number(i.total || 0),
+          // base_total: retail price before the PRO discount (sent by /api/cart/pricing)
+          baseUnit: Number(i.base_total ?? i.total ?? 0),
+        }
+      : {
+          quantity: Number(i.quantity || 0),
+          finalUnit: Number(i.unit_price ?? i.product?.price ?? 0),
+          baseUnit: Number(i.base_price ?? i.product?.price ?? 0),
+        }
   );
-  
+  const baseTotalCents = lines.reduce((sum, l) => sum + lineExclVatCents(l.baseUnit, l.quantity), 0);
+  const finalTotalCents = lines.reduce((sum, l) => sum + lineExclVatCents(l.finalUnit, l.quantity), 0);
+  const finalTotalTVACCents = lines.reduce((sum, l) => sum + lineInclVatCents(l.finalUnit, l.quantity), 0);
+  const baseTotal = baseTotalCents / 100;
+  const finalTotal = finalTotalCents / 100;
+  const discountTotal = (baseTotalCents - finalTotalCents) / 100;
+
   const hasDiscount = isPro && baseTotal > finalTotal;
   const creditAppliedCents =
     isPro && creditBalanceCents > 0
@@ -467,7 +455,7 @@ export default function CheckoutSection({ items, isPro }: Props) {
                   <SummaryLine label={t("grossTotalExclVat")} value={formatEuro(baseTotal, locale)} />
                   <SummaryLine
                     label={t("proDiscountExclVat")}
-                    value={`− ${formatEuro(baseTotal - finalTotal, locale)}`}
+                    value={`− ${formatEuro(discountTotal, locale)}`}
                     valueClassName={hasDiscount ? "text-green-600" : undefined}
                   />
                   <SummaryLine label={t("netTotalExclVat")} value={formatEuro(finalTotal, locale)} strong />

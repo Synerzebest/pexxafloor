@@ -254,24 +254,25 @@ export default function ProSignupForm({ locale }: Props) {
                   </div>
     
                   <div>
-                    <label className={labelBase}>Email</label>
+                    <label className={`${labelBase} flex items-center gap-2`}>
+                      <FaWhatsapp className="text-green-500 text-sm" />
+                      WhatsApp
+                    </label>
                     <input
-                      type="email"
                       className={inputBase}
-                      value={email}
-                      onChange={e => setEmail(e.target.value)}
+                      value={whatsapp}
+                      onChange={e => setWhatsapp(e.target.value)}
                     />
                   </div>
                 </div>
+                {/* Full width: email addresses are the longest field */}
                 <div>
-                  <label className={`${labelBase} flex items-center gap-2`}>
-                    <FaWhatsapp className="text-green-500 text-sm" />
-                    WhatsApp
-                  </label>
+                  <label className={labelBase}>Email</label>
                   <input
+                    type="email"
                     className={inputBase}
-                    value={whatsapp}
-                    onChange={e => setWhatsapp(e.target.value)}
+                    value={email}
+                    onChange={e => setEmail(e.target.value)}
                   />
                 </div>
               </section>

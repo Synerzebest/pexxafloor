@@ -54,7 +54,7 @@ export function PackGallery({ products }: Props) {
     <div className="lg:col-span-1">
       <div className="lg:sticky lg:top-36 self-start rounded-xl border border-gray-100 bg-white p-4 shadow-sm">
         <div className="flex flex-col gap-4">
-          <div className="group relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-xl border border-gray-100 bg-gray-50">
+          <div className="group relative flex aspect-square w-full lg:aspect-[4/3] items-center justify-center overflow-hidden rounded-xl border border-gray-100 bg-gray-50">
             <Image
               src={mainImage}
               alt={selectedProduct?.description || "Image du pack"}
@@ -92,7 +92,8 @@ export function PackGallery({ products }: Props) {
             </p>
           )}
 
-          <div className="grid max-h-48 w-full grid-cols-4 content-start gap-2 overflow-y-auto p-1 no-scrollbar">
+          {/* Every thumbnail visible at once: no height cap, no inner scroll */}
+          <div className="grid w-full grid-cols-5 gap-2">
             {uniqueGalleryProducts.map((p, idx) => {
               const selected = selectedIndex === idx;
 

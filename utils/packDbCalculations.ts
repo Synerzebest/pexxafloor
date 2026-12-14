@@ -316,10 +316,12 @@ export function applyPackQuantityOverrides(
     total += (quantities[product.id] || 0) * product.price;
   });
 
+  // Selected options: the customer chooses the quantity (1 by default)
   result.options.forEach((option) => {
-    if (quantities[option.id]) {
-      total += (quantities[option.id] || 1) * option.price;
-    }
+    if (!quantities[option.id]) return;
+    const override = Number(overrides[option.id]);
+    if (Number.isFinite(override) && override >= 1) quantities[option.id] = Math.ceil(override);
+    total += quantities[option.id] * option.price;
   });
 
   return {

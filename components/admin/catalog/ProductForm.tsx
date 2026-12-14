@@ -276,7 +276,7 @@ export default function ProductForm({
               />
             </Form.Item>
 
-            <Form.Item name="price" label="Prix (€)" rules={[{ required: true }]}>
+            <Form.Item name="price" label="Prix brut HTVA (€)" rules={[{ required: true }]}>
               <InputNumber min={0} step={0.01} style={{ width: "100%" }} />
             </Form.Item>
           </div>

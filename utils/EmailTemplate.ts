@@ -1,3 +1,5 @@
+import { lineExclVatCents, lineInclVatCents } from "@/lib/pricing/vat";
+
 function escapeHtml(value: unknown): string {
   return String(value ?? "").replace(/[&<>"']/g, (char) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
@@ -16,28 +18,28 @@ const EMAIL_ASSETS_ORIGIN = process.env.EMAIL_ASSETS_URL?.trim() || "https://www
 
 const copy: Record<Locale, {
   greeting: string; orderLabel: string; recapTitle: string; noItems: string; quantity: string;
-  priceNote: string; total: string; button: string; thanks: string; team: string; questions: string;
+  inclVat: string; exclVat: string; total: string; totalExclVat: string; button: string; thanks: string; team: string; questions: string;
 }> = {
   fr: {
     greeting: "Bonjour,", orderLabel: "Commande", recapTitle: "Récapitulatif", noItems: "Aucun article dans la commande.",
-    quantity: "Qté", priceNote: "Prix des articles HTVA", total: "Total TVAC", button: "Suivre ma commande",
+    quantity: "Qté", inclVat: "TVAC", exclVat: "HTVA", total: "Total TVAC", totalExclVat: "Total HTVA", button: "Suivre ma commande",
     thanks: "Merci pour votre confiance,", team: "L’équipe PexxaFloor", questions: "Une question ? Contactez-nous",
   },
   en: {
     greeting: "Hello,", orderLabel: "Order", recapTitle: "Summary", noItems: "No items in the order.",
-    quantity: "Qty", priceNote: "Item prices excl. VAT", total: "Total incl. VAT", button: "Track my order",
+    quantity: "Qty", inclVat: "incl. VAT", exclVat: "excl. VAT", total: "Total incl. VAT", totalExclVat: "Total excl. VAT", button: "Track my order",
     thanks: "Thank you for your trust,", team: "The PexxaFloor team", questions: "Any questions? Contact us",
   },
   nl: {
     greeting: "Hallo,", orderLabel: "Bestelling", recapTitle: "Overzicht", noItems: "Geen artikelen in de bestelling.",
-    quantity: "Aantal", priceNote: "Artikelprijzen excl. btw", total: "Totaal incl. btw", button: "Mijn bestelling volgen",
+    quantity: "Aantal", inclVat: "incl. btw", exclVat: "excl. btw", total: "Totaal incl. btw", totalExclVat: "Totaal excl. btw", button: "Mijn bestelling volgen",
     thanks: "Bedankt voor uw vertrouwen,", team: "Het PexxaFloor-team", questions: "Een vraag? Neem contact op",
   },
 };
 
-type ItemForEmail = { name: string; detail?: string; quantity: number; totalPrice: number };
+type ItemForEmail = { name: string; detail?: string; quantity: number; unitPrice: number };
 
-function parseOrderItems(orderItems: unknown): ItemForEmail[] {
+function parseOrderItems(orderItems: unknown, locale: Locale): ItemForEmail[] {
   let rawItems = orderItems;
   if (typeof rawItems === "string") {
     try {
@@ -56,15 +58,15 @@ function parseOrderItems(orderItems: unknown): ItemForEmail[] {
     if (item.type === "product") {
       const unitPrice = Number(item.unit_price ?? item.product?.price ?? item.price);
       if (!Number.isFinite(unitPrice)) return [];
-      return [{ name: item.product?.name ?? item.name ?? item.product_id, quantity, totalPrice: unitPrice * quantity }];
+      return [{ name: item.product?.name ?? item.name ?? item.product_id, quantity, unitPrice }];
     }
 
     if (item.type === "pack" && item.slug) {
       const packPrice = Number(item.total);
       if (!Number.isFinite(packPrice)) return [];
-      const name = `Pack ${item.slug.charAt(0).toUpperCase()}${item.slug.slice(1)}`;
+      const name = item.names?.[locale] || item.names?.fr || `Pack ${item.slug.charAt(0).toUpperCase()}${item.slug.slice(1)}`;
       const detail = [item.surface && `${item.surface} m²`, item.tuyauType].filter(Boolean).join(" · ");
-      return [{ name, detail, quantity, totalPrice: packPrice * quantity }];
+      return [{ name, detail, quantity, unitPrice: packPrice }];
     }
     return [];
   });
@@ -73,8 +75,15 @@ function parseOrderItems(orderItems: unknown): ItemForEmail[] {
 const formatEuro = (value: number, locale: Locale) =>
   new Intl.NumberFormat(`${locale}-BE`, { style: "currency", currency: "EUR" }).format(value);
 
-function itemsHtml(items: ItemForEmail[], total: number, locale: Locale) {
+// Same rule as the site: PRO customers see HTVA amounts, everyone else TVAC (always labelled).
+// Lines are unit price × quantity in cents, exactly as the checkout charged them.
+function itemsHtml(items: ItemForEmail[], totalPaid: number, locale: Locale, pricesExclVat: boolean) {
   const t = copy[locale];
+  const lineCents = (item: ItemForEmail) =>
+    pricesExclVat ? lineExclVatCents(item.unitPrice, item.quantity) : lineInclVatCents(item.unitPrice, item.quantity);
+  const vatLabel = pricesExclVat ? t.exclVat : t.inclVat;
+  // TVAC: the amount actually paid. HTVA: the sum of the HTVA lines.
+  const total = pricesExclVat ? items.reduce((sum, item) => sum + lineCents(item), 0) / 100 : totalPaid;
   if (items.length === 0) {
     return `<p style="margin:0;font-size:14px;color:#6b7280;">${t.noItems}</p>`;
   }
@@ -87,7 +96,8 @@ function itemsHtml(items: ItemForEmail[], total: number, locale: Locale) {
         </div>
       </td>
       <td align="right" valign="top" style="padding:12px 0;border-bottom:1px solid #f1f1f1;font-size:14px;font-weight:600;color:#111827;white-space:nowrap;">
-        ${formatEuro(item.totalPrice, locale)}
+        ${formatEuro(lineCents(item) / 100, locale)}
+        <div style="font-size:11px;font-weight:400;color:#6b7280;">${vatLabel}</div>
       </td>
     </tr>`).join("");
 
@@ -95,13 +105,12 @@ function itemsHtml(items: ItemForEmail[], total: number, locale: Locale) {
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;">
       ${rows}
       <tr>
-        <td style="padding-top:14px;font-size:15px;font-weight:700;color:#111827;">${t.total}</td>
+        <td style="padding-top:14px;font-size:15px;font-weight:700;color:#111827;">${pricesExclVat ? t.totalExclVat : t.total}</td>
         <td align="right" style="padding-top:14px;font-size:18px;font-weight:700;color:${BRAND};white-space:nowrap;">
           ${formatEuro(total, locale)}
         </td>
       </tr>
-    </table>
-    <p style="margin:6px 0 0;font-size:11px;color:#9ca3af;">${t.priceNote}</p>`;
+    </table>`;
 }
 
 // Progress through the order workflow; labels are the site's own status labels
@@ -134,6 +143,8 @@ export interface EmailParams {
   statusLabel: string;
   steps: { labels: string[]; currentIndex: number };
   cancelled: boolean;
+  /** PRO customer: amounts excluding VAT; otherwise including VAT */
+  pricesExclVat?: boolean;
   /** Shown for the "out for delivery" email */
   deliveryAddress?: { label: string; lines: string[] };
   /** "Change your delivery address" link, while the customer can still do it online */
@@ -144,7 +155,7 @@ export interface EmailParams {
 }
 
 export function generateOrderEmailHtml({
-  orderId, orderItems, orderTotal, title, mainText, statusLabel, steps, cancelled, deliveryAddress, editAddress, link, siteUrl, locale,
+  orderId, orderItems, orderTotal, title, mainText, statusLabel, steps, cancelled, pricesExclVat, deliveryAddress, editAddress, link, siteUrl, locale,
 }: EmailParams): string {
   const t = copy[locale];
   const logoUrl = new URL("/images/logo-email.png", EMAIL_ASSETS_ORIGIN).toString();
@@ -253,7 +264,7 @@ export function generateOrderEmailHtml({
                       <div style="font-size:12px;font-weight:700;letter-spacing:0.6px;text-transform:uppercase;color:#9ca3af;padding-bottom:4px;">
                         ${t.recapTitle}
                       </div>
-                      ${itemsHtml(parseOrderItems(orderItems), orderTotal, locale)}
+                      ${itemsHtml(parseOrderItems(orderItems, locale), orderTotal, locale, pricesExclVat === true)}
                     </td>
                   </tr>
 

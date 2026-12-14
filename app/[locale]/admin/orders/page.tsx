@@ -1,5 +1,7 @@
 "use client";
 
+import type { Order } from "@/types/OrderType";
+import { statusLabel } from "@/utils/renderStatus";
 import { Footer } from "@/components";
 import { useState } from "react";
 import { Table, Card, Select, Button, Input } from "antd";
@@ -9,6 +11,51 @@ import { useOrdersAdmin } from "@/hooks/useOrdersAdmin";
 import { getOrderMode, isOrderPaid } from "@/types/OrderType";
 import { getOrdersColumns } from "@/components/admin/orders/OrdersColumns";
 import { OrderDetailsModal } from "@/components/admin/orders/OrderDetailsModal";
+
+/** Lowercase, without accents, so "bruxelles" finds "Bruxelles" and "elodie" finds "Élodie". */
+function normalizeSearch(value: unknown) {
+  return String(value ?? "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLocaleLowerCase()
+    .trim();
+}
+
+/** Everything an admin may search an order by, in one string. */
+function orderSearchText(order: Order) {
+  let items: Array<Record<string, any>> = [];
+  try {
+    items = typeof order.items === "string" ? JSON.parse(order.items) : order.items || [];
+  } catch {
+    items = [];
+  }
+  const itemNames = items.flatMap((item) =>
+    item?.type === "pack"
+      ? [`pack ${item.slug}`, ...(item.products || []).map((product: Record<string, any>) => product.description)]
+      : [item?.product?.name, item?.name, item?.product?.reference, item?.reference]
+  );
+  return normalizeSearch(
+    [
+      order.id,
+      order.id.slice(0, 8),
+      order.company_name,
+      order.client_name,
+      order.customer_first_name,
+      order.customer_last_name,
+      order.customer_email,
+      order.address,
+      order.postal_code,
+      order.city,
+      order.country,
+      statusLabel(order.status),
+      Number(order.total).toFixed(2),
+      String(order.total).replace(".", ","),
+      ...itemNames,
+    ]
+      .filter(Boolean)
+      .join(" | ")
+  );
+}
 
 export default function OrdersAdminPage() {
   const locale = useLocale() as 'fr' | 'en' | 'nl';
@@ -29,12 +76,16 @@ export default function OrdersAdminPage() {
   const [filterMode, setFilterMode] = useState("all");
   const [filterPayment, setFilterPayment] = useState("all");
 
-  const normalizedSearch = search.trim().toLocaleLowerCase();
+  const normalizedSearch = normalizeSearch(search);
   const filtered = orders.filter((order) => {
-    const matchesStatus = filterStatus === "all" || order.status === filterStatus;
-    const matchesSearch = !normalizedSearch || order.company_name
-      ?.toLocaleLowerCase()
-      .includes(normalizedSearch);
+    // "verification" is the storekeeper's sub-step of preparation: listed under "En préparation"
+    const matchesStatus =
+      filterStatus === "all" ||
+      order.status === filterStatus ||
+      (filterStatus === "preparing" && order.status === "verification");
+    // Every word must be found somewhere in the order ("dupont bruxelles" narrows down)
+    const haystack = orderSearchText(order);
+    const matchesSearch = !normalizedSearch || normalizedSearch.split(/\s+/).every((word) => haystack.includes(word));
     const matchesMode = filterMode === "all" || getOrderMode(order) === filterMode;
     const matchesPayment =
       filterPayment === "all" || (filterPayment === "paid") === isOrderPaid(order);
@@ -51,14 +102,13 @@ export default function OrdersAdminPage() {
             prefix={<SearchOutlined />}
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            placeholder="Rechercher par nom d’entreprise…"
+            placeholder="Rechercher : n° de commande, nom, e-mail, entreprise, adresse, produit…"
             className="sm:max-w-sm"
           />
           <Select value={filterStatus} onChange={setFilterStatus} className="w-full sm:w-48">
             <Select.Option value="all">Toutes</Select.Option>
             <Select.Option value="paid">En validation</Select.Option>
             <Select.Option value="preparing">En préparation</Select.Option>
-            <Select.Option value="verification">En vérification</Select.Option>
             <Select.Option value="packed">Emballées</Select.Option>
             <Select.Option value="ready">Prêtes</Select.Option>
             <Select.Option value="delivering">En livraison</Select.Option>

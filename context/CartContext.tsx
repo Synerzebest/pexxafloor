@@ -23,6 +23,8 @@ type ProductItem = {
 type PackItem = {
   type: "pack";
   id: string;
+  /** Catalog names, stored on the order at payment */
+  names?: { fr?: string | null; nl?: string | null; en?: string | null };
   pack_id?: string;
   slug: string;
   surface: number;

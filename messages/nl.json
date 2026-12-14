@@ -584,6 +584,9 @@
       "title": "Gratis bij aankoop van dit pakket"
     },
     "PackOptions": {
+      "quantity": "Aantal",
+      "decrease": "Aantal verlagen",
+      "increase": "Aantal verhogen",
       "title": "Beschikbare opties (Toevoegen)"
     },
     "PackCalepinageOption": {

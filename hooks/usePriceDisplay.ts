@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { usePriceDisplayContext } from "@/context/PriceDisplayContext";
-import { formatEuro, toInclVat } from "@/lib/pricing/vat";
+import { formatEuro, lineExclVatCents, lineInclVatCents } from "@/lib/pricing/vat";
 
 /**
  * Display rule: logged-in PRO → amounts excluding VAT only; everyone else → amounts including VAT only.
@@ -13,13 +13,15 @@ export function usePriceDisplay() {
   const locale = useLocale();
   const t = useTranslations("Common");
 
-  const amount = (exclVat: number) => (showExclVat ? exclVat : toInclVat(exclVat));
+  // Unit price × quantity in cents, exactly as the checkout charges it
+  const amount = (unitExclVat: number, quantity = 1) =>
+    (showExclVat ? lineExclVatCents(unitExclVat, quantity) : lineInclVatCents(unitExclVat, quantity)) / 100;
 
   return {
     showExclVat,
     ready,
     amount,
-    format: (exclVat: number) => formatEuro(amount(exclVat), locale),
+    format: (unitExclVat: number, quantity = 1) => formatEuro(amount(unitExclVat, quantity), locale),
     formatRaw: (value: number) => formatEuro(value, locale),
     label: showExclVat ? t("priceExclVat") : t("priceInclVat"),
     labelExclVat: t("priceExclVat"),

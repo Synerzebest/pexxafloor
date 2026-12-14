@@ -584,6 +584,9 @@
       "title": "Offert à l'achat de ce pack"
     },
     "PackOptions": {
+      "quantity": "Quantité",
+      "decrease": "Diminuer la quantité",
+      "increase": "Augmenter la quantité",
       "title": "Options disponibles (Ajouter)"
     },
     "PackCalepinageOption": {
