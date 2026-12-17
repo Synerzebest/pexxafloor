@@ -455,6 +455,7 @@
       "includedCount": "{count, plural, one {# product included} other {# products included}}"
     },
     "UserButton": {
+      "myOrders": "My orders",
       "login": "Login",
       "profilePage": "My profile",
       "signOut": "Sign out",

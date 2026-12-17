@@ -90,6 +90,18 @@ export default function UserOrders() {
   const [orders, setOrders] = useState<Order[]>([]);
   // ?editAddress=<order id>, from the "change your delivery address" link in order emails
   const [addressOrderId, setAddressOrderId] = useState<string | null>(null);
+
+  // /profile#orders (user menu): the browser would jump; glide from the top instead
+  useEffect(() => {
+    if (window.location.hash !== "#orders") return;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduceMotion) return;
+    window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+    const timer = setTimeout(() => {
+      document.getElementById("orders")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 150);
+    return () => clearTimeout(timer);
+  }, []);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -136,7 +148,8 @@ export default function UserOrders() {
   };
 
   return (
-    <section className="mx-auto max-w-5xl">
+    // #orders: target of the "My orders" link in the user menu (offset for the fixed navbar)
+    <section id="orders" className="mx-auto max-w-5xl scroll-mt-32">
       <div className="mb-7 flex items-end justify-between gap-4">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-orange-600">

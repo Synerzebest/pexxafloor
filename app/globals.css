@@ -13,3 +13,14 @@
     display: none;
   }
 }
+/* Smooth scrolling to anchors (e.g. "My orders" -> /profile#orders).
+   Page changes stay instant thanks to data-scroll-behavior="smooth" on <html>. */
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

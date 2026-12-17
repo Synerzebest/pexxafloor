@@ -24,7 +24,7 @@ export default async function RootLayout({
 }) {
   const locale = await getLocale();
   return (
-    <html lang={locale} className={newsreader.variable}>
+    <html lang={locale} className={newsreader.variable} data-scroll-behavior="smooth">
       <body>
         <Analytics />
         <CartProvider>

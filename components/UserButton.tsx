@@ -5,7 +5,7 @@ import type { User } from "@supabase/supabase-js";
 import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import { FileText, LogOutIcon, User as UserIcon } from "lucide-react";
+import { FileText, LogOutIcon, Package, User as UserIcon } from "lucide-react";
 import { useTranslations, useLocale } from "next-intl";
 import { supabase } from "@/lib/supabaseClient";
 import { useAuth } from "@/context/AuthProvider";
@@ -226,6 +226,26 @@ export default function UserButton() {
                   >
                     <UserIcon size={16} />
                     {t("profilePage")}
+                  </Link>
+                </li>
+
+                <li>
+                  <Link
+                    href={`/${locale}/profile#orders`}
+                    className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-sm text-gray-800 hover:bg-gray-50"
+                    onClick={(event) => {
+                      setOpen(false);
+                      const orders = document.getElementById("orders");
+                      // Already on the profile: glide to the orders instead of jumping
+                      if (orders) {
+                        event.preventDefault();
+                        orders.scrollIntoView({ behavior: "smooth", block: "start" });
+                        window.history.replaceState(null, "", `/${locale}/profile#orders`);
+                      }
+                    }}
+                  >
+                    <Package size={16} />
+                    {t("myOrders")}
                   </Link>
                 </li>
 
