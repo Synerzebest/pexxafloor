@@ -73,6 +73,19 @@ export default function Navbar() {
     setHoveredCat(null);
   };
   useEffect(() => clearOpenTimer, []);
+
+  // Publish the fixed navbar's real height (logo, category bar loading...) as --navbar-height,
+  // so content placed under it (home hero) never leaves a gap or slides beneath it
+  useEffect(() => {
+    const header = document.getElementById("site-navbar");
+    if (!header) return;
+    const publish = () =>
+      document.documentElement.style.setProperty("--navbar-height", `${header.getBoundingClientRect().height}px`);
+    publish();
+    const observer = new ResizeObserver(publish);
+    observer.observe(header);
+    return () => observer.disconnect();
+  }, []);
   const [openMobileCat, setOpenMobileCat] = useState<string | null>(null);
   const [openMobileSub, setOpenMobileSub] = useState<string | null>(null);
   const [contactOpen, setContactOpen] = useState(false);

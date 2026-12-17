@@ -13,7 +13,7 @@ export default function Hero() {
   return (
     <section
       className="
-        relative mt-20 w-full md:mt-28
+        relative w-full mt-[var(--navbar-height,4.5rem)]
         h-[82vh] md:h-[82vh] 
         flex items-center justify-start 
         overflow-hidden
