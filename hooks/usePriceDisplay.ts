@@ -14,14 +14,20 @@ export function usePriceDisplay() {
   const t = useTranslations("Common");
 
   // Unit price × quantity in cents, exactly as the checkout charges it
-  const amount = (unitExclVat: number, quantity = 1) =>
-    (showExclVat ? lineExclVatCents(unitExclVat, quantity) : lineInclVatCents(unitExclVat, quantity)) / 100;
+  // unitInclVatCents: for a bundle (pack) whose TVAC is the sum of its own lines
+  const amount = (unitExclVat: number, quantity = 1, unitInclVatCents?: number) =>
+    (showExclVat
+      ? lineExclVatCents(unitExclVat, quantity)
+      : unitInclVatCents != null
+        ? unitInclVatCents * quantity
+        : lineInclVatCents(unitExclVat, quantity)) / 100;
 
   return {
     showExclVat,
     ready,
     amount,
-    format: (unitExclVat: number, quantity = 1) => formatEuro(amount(unitExclVat, quantity), locale),
+    format: (unitExclVat: number, quantity = 1, unitInclVatCents?: number) =>
+      formatEuro(amount(unitExclVat, quantity, unitInclVatCents), locale),
     formatRaw: (value: number) => formatEuro(value, locale),
     label: showExclVat ? t("priceExclVat") : t("priceInclVat"),
     labelExclVat: t("priceExclVat"),

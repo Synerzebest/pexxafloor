@@ -8,6 +8,8 @@ import { useTranslations } from "next-intl";
 
 type Props = {
   total: number;
+  /** Pack TVAC in cents: sum of its TVAC lines */
+  totalInclVatCents: number;
   onAddToCart: () => void;
   /** PRO: opens the quote details (create, or view the linked saved quote) */
   onOpenQuote: () => void;
@@ -22,6 +24,7 @@ type Props = {
 
 export function PackMobileFooter({
   total,
+  totalInclVatCents,
   onAddToCart,
   onOpenQuote,
   onShareQuote,
@@ -45,7 +48,8 @@ export function PackMobileFooter({
       <div className="max-w-lg mx-auto space-y-3">
         <div className={`flex items-baseline justify-between gap-3 transition-opacity ${disabled ? "opacity-50" : ""}`}>
           <span className="text-sm font-medium text-gray-500">{tc("total")}</span>
-          <Price exclVat={total} className="text-xl font-bold text-gray-900" labelClassName="text-xs font-medium text-gray-500" />
+          <Price exclVat={total}
+            inclVatCents={totalInclVatCents} className="text-xl font-bold text-gray-900" labelClassName="text-xs font-medium text-gray-500" />
         </div>
 
         <button

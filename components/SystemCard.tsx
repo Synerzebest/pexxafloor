@@ -22,6 +22,7 @@ type SystemCardProps = {
   setSurface: (val: string) => void
   locale: string
   calculatedTotal?: number | null
+  calculatedTotalInclVatCents?: number | null
   priceLoading?: boolean
 }
 
@@ -38,6 +39,7 @@ export default function SystemCard({
   setSurface,
   locale,
   calculatedTotal = null,
+  calculatedTotalInclVatCents = null,
   priceLoading = false,
 }: SystemCardProps) {
   const t = useTranslations('Systems')
@@ -173,7 +175,7 @@ export default function SystemCard({
           >
             {priceLoading || calculatedTotal !== null ? (
               // Combination-lock reels: spin while calculating, then settle on the price
-              <RollingPrice exclVat={calculatedTotal} loading={priceLoading} />
+              <RollingPrice exclVat={calculatedTotal} inclVatCents={calculatedTotalInclVatCents} loading={priceLoading} />
             ) : (
               <span className="text-lg font-semibold text-orange-600">{t('priceUnavailable')}</span>
             )}

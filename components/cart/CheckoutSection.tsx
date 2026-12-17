@@ -1,5 +1,6 @@
 "use client";
 
+import { packInclVatCents } from "@/lib/pricing/pack";
 import { formatEuro, lineExclVatCents, lineInclVatCents } from "@/lib/pricing/vat";
 import { useEffect, useState } from "react";
 import { useLocale } from "next-intl";
@@ -162,16 +163,23 @@ export default function CheckoutSection({ items, isPro }: Props) {
           finalUnit: Number(i.total || 0),
           // base_total: retail price before the PRO discount (sent by /api/cart/pricing)
           baseUnit: Number(i.base_total ?? i.total ?? 0),
+          // A pack's TVAC is the sum of its TVAC lines, exactly as sent to Stripe
+          finalUnitInclVatCents: packInclVatCents(i.products || [], i.quantities) as number | undefined,
         }
       : {
           quantity: Number(i.quantity || 0),
           finalUnit: Number(i.unit_price ?? i.product?.price ?? 0),
           baseUnit: Number(i.base_price ?? i.product?.price ?? 0),
+          finalUnitInclVatCents: undefined as number | undefined,
         }
   );
   const baseTotalCents = lines.reduce((sum, l) => sum + lineExclVatCents(l.baseUnit, l.quantity), 0);
   const finalTotalCents = lines.reduce((sum, l) => sum + lineExclVatCents(l.finalUnit, l.quantity), 0);
-  const finalTotalTVACCents = lines.reduce((sum, l) => sum + lineInclVatCents(l.finalUnit, l.quantity), 0);
+  const finalTotalTVACCents = lines.reduce(
+    (sum, l) =>
+      sum + (l.finalUnitInclVatCents != null ? l.finalUnitInclVatCents * l.quantity : lineInclVatCents(l.finalUnit, l.quantity)),
+    0
+  );
   const baseTotal = baseTotalCents / 100;
   const finalTotal = finalTotalCents / 100;
   const discountTotal = (baseTotalCents - finalTotalCents) / 100;

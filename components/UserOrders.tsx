@@ -1,5 +1,6 @@
 "use client";
 
+import { packInclVatCents } from "@/lib/pricing/pack";
 import { toast } from "sonner";
 import { CUSTOMER_ADDRESS_EDITABLE_STATUSES } from "@/lib/orderAddress";
 import { isOrderPaid } from "@/types/OrderType";
@@ -250,7 +251,7 @@ export default function UserOrders() {
                                   <p className="font-semibold text-gray-900">{item.names?.[locale as "fr"] || getPackName(item.slug, locale)}</p>
                                   <p className="mt-1 text-xs text-gray-500">{item.surface} m² · {tc("installationSpacing")} {item.pasDePose} cm · {item.tuyauType}</p>
                                 </div>
-                                <Price exclVat={item.total} quantity={item.quantity} className="shrink-0 text-right font-semibold text-gray-900" labelClassName="block text-xs font-normal text-gray-500" />
+                                <Price exclVat={item.total} quantity={item.quantity} inclVatCents={packInclVatCents(item.products || [], item.quantities)} className="shrink-0 text-right font-semibold text-gray-900" labelClassName="block text-xs font-normal text-gray-500" />
                               </div>
                             </div>
                           </div>

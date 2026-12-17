@@ -1,3 +1,4 @@
+import { packInclVatCents } from "@/lib/pricing/pack";
 import { lineExclVatCents, lineInclVatCents } from "@/lib/pricing/vat";
 
 function escapeHtml(value: unknown): string {
@@ -37,7 +38,14 @@ const copy: Record<Locale, {
   },
 };
 
-type ItemForEmail = { name: string; detail?: string; quantity: number; unitPrice: number };
+type ItemForEmail = {
+  name: string;
+  detail?: string;
+  quantity: number;
+  unitPrice: number;
+  /** Pack: TVAC = sum of its TVAC lines, as charged */
+  unitInclVatCents?: number;
+};
 
 function parseOrderItems(orderItems: unknown, locale: Locale): ItemForEmail[] {
   let rawItems = orderItems;
@@ -66,7 +74,10 @@ function parseOrderItems(orderItems: unknown, locale: Locale): ItemForEmail[] {
       if (!Number.isFinite(packPrice)) return [];
       const name = item.names?.[locale] || item.names?.fr || `Pack ${item.slug.charAt(0).toUpperCase()}${item.slug.slice(1)}`;
       const detail = [item.surface && `${item.surface} m²`, item.tuyauType].filter(Boolean).join(" · ");
-      return [{ name, detail, quantity, unitPrice: packPrice }];
+      const unitInclVatCents = Array.isArray(item.products)
+        ? packInclVatCents(item.products, item.quantities || {})
+        : undefined;
+      return [{ name, detail, quantity, unitPrice: packPrice, unitInclVatCents }];
     }
     return [];
   });
@@ -80,7 +91,11 @@ const formatEuro = (value: number, locale: Locale) =>
 function itemsHtml(items: ItemForEmail[], totalPaid: number, locale: Locale, pricesExclVat: boolean) {
   const t = copy[locale];
   const lineCents = (item: ItemForEmail) =>
-    pricesExclVat ? lineExclVatCents(item.unitPrice, item.quantity) : lineInclVatCents(item.unitPrice, item.quantity);
+    pricesExclVat
+      ? lineExclVatCents(item.unitPrice, item.quantity)
+      : item.unitInclVatCents != null
+        ? item.unitInclVatCents * item.quantity
+        : lineInclVatCents(item.unitPrice, item.quantity);
   const vatLabel = pricesExclVat ? t.exclVat : t.inclVat;
   // TVAC: the amount actually paid. HTVA: the sum of the HTVA lines.
   const total = pricesExclVat ? items.reduce((sum, item) => sum + lineCents(item), 0) / 100 : totalPaid;

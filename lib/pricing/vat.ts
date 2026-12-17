@@ -25,3 +25,11 @@ export const toInclVat = (amountExclVat: number) => unitInclVatCents(amountExclV
 export function formatEuro(value: number, locale: string) {
   return new Intl.NumberFormat(`${locale}-BE`, { style: "currency", currency: "EUR" }).format(value);
 }
+
+export type PricedLine = { unit: number; quantity: number };
+
+/** A bundle's total is the sum of its lines, never the VAT of its HTVA total (rounding differs). */
+export const sumExclVatCents = (lines: PricedLine[]) =>
+  lines.reduce((sum, line) => sum + lineExclVatCents(line.unit, line.quantity), 0);
+export const sumInclVatCents = (lines: PricedLine[]) =>
+  lines.reduce((sum, line) => sum + lineInclVatCents(line.unit, line.quantity), 0);

@@ -31,3 +31,25 @@ test('a line is unit price x quantity, so lines always add up to the total charg
   assert.equal(lines.reduce((a, b) => a + b, 0), charged);
   for (const amount of lines) assert.ok(Number.isInteger(amount));
 });
+
+// lib/pricing/pack.ts imports ./vat: load both
+function loadTs(file, modules = {}) {
+  const out = ts.transpileModule(fs.readFileSync(file, 'utf8'), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 },
+  }).outputText;
+  const exports = {};
+  new Function('exports', 'require', out)(exports, (name) => modules[name]);
+  return exports;
+}
+
+test('a pack total incl. VAT is the sum of its TVAC lines (agrafe pack, 55 m2)', () => {
+  const pack = loadTs('lib/pricing/pack.ts', { './vat': vat });
+  // Real lines of the "agrafe" pack for 55 m2 with default options (unit HTVA x quantity)
+  const lines = [[82.4, 1], [58.41, 1], [26.24, 1], [19.9, 1], [5.4, 3], [1.2, 6], [130, 2], [150, 1], [5, 1], [15.25, 1], [50, 2]];
+  const products = lines.map(([price], i) => ({ id: `p${i}`, price }));
+  const quantities = Object.fromEntries(lines.map(([, qty], i) => [`p${i}`, qty]));
+
+  assert.equal(vat.sumExclVatCents(pack.packLines(products, quantities)), 74060);       // 740,60 HTVA
+  assert.equal(pack.packInclVatCents(products, quantities), 89610);                      // 896,10 TVAC = sum of lines
+  assert.notEqual(pack.packInclVatCents(products, quantities), vat.unitInclVatCents(740.6)); // not 896,13
+});

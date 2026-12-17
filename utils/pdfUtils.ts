@@ -1,3 +1,4 @@
+import { lineExclVatCents, lineInclVatCents } from "@/lib/pricing/vat";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import { isOrderPaid, type Order } from "@/types/OrderType";
@@ -185,10 +186,15 @@ function collectRows(order: Order): ProductRow[] {
 
 function drawProducts(doc: jsPDF, order: Order, y: number) {
   const rows = collectRows(order);
-  const totalExclVat = rows.reduce((sum, row) => sum + row.quantity * row.unitPrice, 0);
+  // Cents maths shared with the checkout: TVAC lines rounded per unit, totals = sum of the lines
+  const pricedRows = rows.filter((row) => !row.isPack);
+  const totalExclVatCents = pricedRows.reduce((sum, row) => sum + lineExclVatCents(row.unitPrice, row.quantity), 0);
+  const totalInclVatCents = pricedRows.reduce((sum, row) => sum + lineInclVatCents(row.unitPrice, row.quantity), 0);
+  const totalExclVat = totalExclVatCents / 100;
   // Same rule as the site: PRO customers see HTVA line prices, everyone else TVAC (totals below show both)
   const linesInclVat = order.customer_is_pro !== true;
-  const lineAmount = (value: number) => (linesInclVat ? value * 1.21 : value);
+  const lineAmount = (unit: number, quantity = 1) =>
+    (linesInclVat ? lineInclVatCents(unit, quantity) : lineExclVatCents(unit, quantity)) / 100;
   const vatLabel = linesInclVat ? "TVAC" : "HTVA";
 
   autoTable(doc, {
@@ -203,7 +209,7 @@ function drawProducts(doc: jsPDF, order: Order, y: number) {
             pdfText(row.reference),
             String(row.quantity),
             pdfText(money(lineAmount(row.unitPrice))),
-            pdfText(money(lineAmount(row.unitPrice * row.quantity))),
+            pdfText(money(lineAmount(row.unitPrice, row.quantity))),
             "",
           ]
     ),
@@ -252,11 +258,12 @@ function drawProducts(doc: jsPDF, order: Order, y: number) {
   let totalsY = ensureSpace(doc, lastTableY(doc) + 6, 26);
   const labelX = pageWidth - MARGIN - 70;
   const valueX = pageWidth - MARGIN;
-  const vat = totalExclVat * 0.21;
+  // VAT is what makes HTVA + VAT = TVAC exactly
+  const vat = (totalInclVatCents - totalExclVatCents) / 100;
   const lines: [string, string, boolean][] = [
     ["Total HTVA", money(totalExclVat), false],
     ["TVA 21 %", money(vat), false],
-    ["Total TVAC", money(totalExclVat + vat), true],
+    ["Total TVAC", money(totalInclVatCents / 100), true],
   ];
   lines.forEach(([label, value, strong]) => {
     if (strong) {

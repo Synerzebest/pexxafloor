@@ -1,3 +1,4 @@
+import { packInclVatCents } from "@/lib/pricing/pack";
 import { unitInclVatCents } from "@/lib/pricing/vat";
 import { NextResponse } from "next/server";
 import Stripe from "stripe";
@@ -308,7 +309,15 @@ export async function POST(req: Request) {
               product_data: {
                 name: pack.name_fr,
               },
-              unit_amount: toVatIncludedCents(result.total),
+              // Same as everywhere on the site: a pack's TVAC is the sum of its TVAC lines
+              unit_amount: packInclVatCents(
+                [
+                  ...result.products,
+                  ...result.included,
+                  ...result.options.filter((option) => item.selectedOptions?.[option.id]),
+                ],
+                result.quantities
+              ),
             },
             quantity,
         });

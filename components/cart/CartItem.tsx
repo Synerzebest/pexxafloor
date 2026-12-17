@@ -1,5 +1,6 @@
 "use client";
 
+import { packInclVatCents } from "@/lib/pricing/pack";
 import { Price } from "@/components/ui/Price";
 import Image from "next/image";
 import { Button, InputNumber } from "antd";
@@ -104,6 +105,8 @@ export default function CartItem({
               <Price
                 exclVat={unitPrice}
                 quantity={item.quantity}
+                // A pack's TVAC is the sum of its TVAC lines
+                inclVatCents={isProduct ? undefined : packInclVatCents(packProducts, item.quantities)}
                 className="block font-semibold text-lg text-orange-600"
                 labelClassName="block text-xs font-medium text-gray-500"
               />

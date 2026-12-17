@@ -1,3 +1,4 @@
+import { packInclVatCents } from "@/lib/pricing/pack";
 import { NextResponse } from "next/server";
 import { supabaseServer } from "@/lib/supabaseServer";
 import { computeDbPackProducts } from "@/utils/packDbCalculations";
@@ -51,6 +52,11 @@ export async function POST(req: Request, { params }: Params) {
         name_en: pack.name_en,
       },
       ...result,
+      // TVAC = sum of the TVAC lines (what the customer can add up), not total × 1.21
+      total_incl_vat_cents: packInclVatCents(
+        [...result.products, ...result.options.filter((option) => result.quantities[option.id])],
+        result.quantities
+      ),
     });
   } catch (err) {
     console.error("Erreur calcul pack:", err);

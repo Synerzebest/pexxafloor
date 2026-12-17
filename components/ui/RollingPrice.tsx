@@ -14,6 +14,8 @@ type Props = {
   exclVat: number | null;
   /** Price being (re)calculated: the reels spin */
   loading: boolean;
+  /** Amount incl. VAT in cents when it is not "HTVA × 1.21" (a pack: sum of its TVAC lines) */
+  inclVatCents?: number | null;
   className?: string;
   labelClassName?: string;
 };
@@ -25,13 +27,16 @@ type Props = {
 export function RollingPrice({
   exclVat,
   loading,
+  inclVatCents,
   className = "text-lg font-semibold text-orange-600",
   labelClassName = "text-sm font-medium text-gray-600",
 }: Props) {
   const { amount, formatRaw, label, ready } = usePriceDisplay();
   const reduceMotion = useReducedMotion();
   const hasValue = exclVat !== null;
-  const text = formatRaw(amount(hasValue ? exclVat : PLACEHOLDER_EXCL_VAT));
+  const text = formatRaw(
+    hasValue ? amount(exclVat, 1, inclVatCents ?? undefined) : amount(PLACEHOLDER_EXCL_VAT)
+  );
   // Reels only spin before the first price is known. A recalculation keeps the current price
   // (dimmed) and then rolls just the digits that change, like turning a lock by a notch.
   const spinning = !hasValue;

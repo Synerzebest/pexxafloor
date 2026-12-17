@@ -1,5 +1,6 @@
 "use client";
 
+import { packInclVatCents } from "@/lib/pricing/pack";
 import { useStoreData } from "@/context/StoreDataProvider";
 import { formatEuro, lineExclVatCents, lineInclVatCents } from "@/lib/pricing/vat";
 import { Price } from "@/components/ui/Price";
@@ -22,11 +23,17 @@ export default function CartDrawer() {
   // Totals are the exact sum of the lines, in cents, as charged at checkout
   const lineUnits = items.map((i) => ({
     unit: i.type === "product" ? i.product?.price ?? 0 : i.type === "pack" ? i.total : 0,
+    // A pack's TVAC is the sum of its own TVAC lines
+    unitInclVatCents: i.type === "pack" ? packInclVatCents(i.products, i.quantities) : undefined,
     quantity: i.quantity,
   }));
   const totalHTVA = lineUnits.reduce((sum, l) => sum + lineExclVatCents(l.unit, l.quantity), 0) / 100;
   // "Mon panier" is the one place (with payment) where both totals are shown
-  const totalTVAC = lineUnits.reduce((sum, l) => sum + lineInclVatCents(l.unit, l.quantity), 0) / 100;
+  const totalTVAC =
+    lineUnits.reduce(
+      (sum, l) => sum + (l.unitInclVatCents != null ? l.unitInclVatCents * l.quantity : lineInclVatCents(l.unit, l.quantity)),
+      0
+    ) / 100;
 
   return (
     <AnimatePresence>
@@ -166,7 +173,12 @@ export default function CartDrawer() {
                             </button>
                           </div>
 
-                          <Price exclVat={item.total} quantity={item.quantity} className="text-orange-600 font-semibold text-lg" />
+                          <Price
+                            exclVat={item.total}
+                            quantity={item.quantity}
+                            inclVatCents={packInclVatCents(item.products, item.quantities)}
+                            className="text-orange-600 font-semibold text-lg"
+                          />
 
                           <PackContentsPreview pack={item} />
 

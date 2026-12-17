@@ -8,6 +8,8 @@ import { useTranslations } from "next-intl";
 
 type Props = {
   total: number;
+  /** Pack TVAC in cents: sum of its TVAC lines */
+  totalInclVatCents: number;
   onAddToCart: () => void;
   /** PRO: opens the quote details (create, or view the linked saved quote) */
   onOpenQuote: () => void;
@@ -22,6 +24,7 @@ type Props = {
 
 export function PackTotalBox({
   total,
+  totalInclVatCents,
   onAddToCart,
   onOpenQuote,
   onShareQuote,
@@ -50,6 +53,7 @@ export function PackTotalBox({
           </p>
           <Price
             exclVat={total}
+            inclVatCents={totalInclVatCents}
             className="mt-1 block text-4xl font-bold tracking-tight text-gray-900"
             labelClassName="text-base font-medium tracking-normal text-gray-500"
           />

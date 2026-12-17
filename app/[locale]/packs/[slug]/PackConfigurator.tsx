@@ -1,5 +1,6 @@
 "use client";
 
+import { packInclVatCents } from "@/lib/pricing/pack";
 import { useParams, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
@@ -196,6 +197,11 @@ export default function PackConfigurator({ introduction }: { introduction: React
     options,
     selectedOptions,
   });
+  // TVAC = exact sum of the TVAC lines shown (never "HTVA total × 1.21", which rounds differently)
+  const totalInclVatCents = packInclVatCents(
+    [...products, ...options.filter((option) => selectedOptions[option.id])],
+    quantities
+  );
 
   const galleryProducts = [
     ...products,
@@ -483,6 +489,7 @@ export default function PackConfigurator({ introduction }: { introduction: React
 
             <PackTotalBox
               total={total}
+              totalInclVatCents={totalInclVatCents}
               onAddToCart={handleAddToCart}
               onOpenQuote={handleSaveQuote}
               onShareQuote={handleShareQuote}
@@ -497,6 +504,7 @@ export default function PackConfigurator({ introduction }: { introduction: React
 
       <PackMobileFooter
         total={total}
+        totalInclVatCents={totalInclVatCents}
         onAddToCart={handleAddToCart}
         onOpenQuote={handleSaveQuote}
         onShareQuote={handleShareQuote}

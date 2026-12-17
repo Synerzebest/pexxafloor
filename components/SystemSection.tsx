@@ -34,6 +34,8 @@ export default function SystemsSection({ surface, setSurface }: SystemsSectionPr
   const locale = useLocale()
   const [packs, setPacks] = useState<SystemPack[]>([]);
   const [packPrices, setPackPrices] = useState<Record<string, number | null>>({});
+  // TVAC of each pack in cents, as the sum of its TVAC lines (sent by the calculate API)
+  const [packPricesInclVat, setPackPricesInclVat] = useState<Record<string, number | null>>({});
   const [pricesLoading, setPricesLoading] = useState(false);
 
   useEffect(() => {
@@ -59,6 +61,7 @@ export default function SystemsSection({ surface, setSurface }: SystemsSectionPr
 
     if (!parsedSurface || parsedSurface <= 0) {
       setPackPrices({});
+      setPackPricesInclVat({});
       setPricesLoading(false);
       return;
     }
@@ -91,18 +94,21 @@ export default function SystemsSection({ surface, setSurface }: SystemsSectionPr
               }),
             });
 
-            if (!res.ok) return [pack.slug, null] as const;
+            if (!res.ok) return [pack.slug, null, null] as const;
 
             const data = await res.json();
-            return [pack.slug, Number(data.total)] as const;
+            return [pack.slug, Number(data.total), Number(data.total_incl_vat_cents)] as const;
           } catch {
-            return [pack.slug, null] as const;
+            return [pack.slug, null, null] as const;
           }
         })
       );
 
       if (!controller.signal.aborted) {
-        setPackPrices(Object.fromEntries(results));
+        setPackPrices(Object.fromEntries(results.map(([slug, total]) => [slug, total])));
+        setPackPricesInclVat(
+          Object.fromEntries(results.map(([slug, , inclVat]) => [slug, Number.isFinite(inclVat) ? inclVat : null]))
+        );
         setPricesLoading(false);
       }
     }
@@ -147,6 +153,7 @@ export default function SystemsSection({ surface, setSurface }: SystemsSectionPr
               slug={pack.slug}
               locale={locale}
               calculatedTotal={packPrices[pack.slug] ?? null}
+              calculatedTotalInclVatCents={packPricesInclVat[pack.slug] ?? null}
               priceLoading={pricesLoading}
             />
           ))}
