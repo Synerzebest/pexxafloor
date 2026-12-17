@@ -1,8 +1,8 @@
 'use client'
 
-import { Price } from "@/components/ui/Price";
 import Image from 'next/image'
 import { motion } from 'framer-motion'
+import { RollingPrice } from '@/components/ui/RollingPrice'
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 import Link from 'next/link'
@@ -171,17 +171,12 @@ export default function SystemCard({
             animate={{ opacity: 1, y: 0 }}
             className="flex items-start justify-end gap-1 text-right"
           >
-            {priceLoading && calculatedTotal === null
-              ? <span className="text-lg font-semibold text-orange-600">{t('priceLoading')}</span>
-              : calculatedTotal !== null
-                ? (
-                    <Price
-                      exclVat={calculatedTotal}
-                      className="text-lg font-semibold text-orange-600"
-                      labelClassName="text-sm font-medium text-gray-600"
-                    />
-                  )
-                : <span className="text-lg font-semibold text-orange-600">{t('priceUnavailable')}</span>}
+            {priceLoading || calculatedTotal !== null ? (
+              // Combination-lock reels: spin while calculating, then settle on the price
+              <RollingPrice exclVat={calculatedTotal} loading={priceLoading} />
+            ) : (
+              <span className="text-lg font-semibold text-orange-600">{t('priceUnavailable')}</span>
+            )}
             {calculatedTotal !== null && (
               <span
                 className="group/priceTip relative inline-flex"

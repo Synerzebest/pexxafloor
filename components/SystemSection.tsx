@@ -68,6 +68,13 @@ export default function SystemsSection({ surface, setSurface }: SystemsSectionPr
     async function fetchPackPrices() {
       setPricesLoading(true);
 
+      // Demo only: /quote?demoDelay=3000 slows the calculation down to preview the price animation
+      const demoDelay = Math.min(10000, Number(new URLSearchParams(window.location.search).get("demoDelay")) || 0);
+      if (demoDelay > 0) {
+        await new Promise((resolve) => setTimeout(resolve, demoDelay));
+        if (controller.signal.aborted) return;
+      }
+
       const results = await Promise.all(
         packs.map(async (pack) => {
           try {
