@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion";
 import { useTranslations, useLocale } from "next-intl";
-import { Calculator, Boxes } from "lucide-react";
+import { ArrowRight, Calculator, Boxes } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -87,53 +87,71 @@ export default function Hero() {
             justify-center md:justify-start
           "
         >
-          {/* Button 1 */}
-          <Link
-            href={`/${locale}/quote`}
-            className="flex items-center gap-2 cursor-pointer"
+          {/* Primary: calculate a pack */}
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.35, duration: 0.5, ease: "easeOut" }}
+            className="w-full sm:w-auto"
           >
-            <motion.button
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.4, duration: 0.8 }}
+            <Link
+              href={`/${locale}/quote`}
               className="
-                cursor-pointer flex items-center gap-2 
-                bg-orange-500 hover:bg-orange-600 
-                text-white font-semibold 
-                px-6 py-3 rounded-lg 
-                shadow-lg transition duration-300
-                w-full sm:w-auto
-                justify-center
+                group relative flex w-full items-center justify-center gap-3 overflow-hidden
+                rounded-xl bg-gradient-to-b from-orange-500 to-orange-600
+                px-6 py-3.5 font-semibold text-white
+                shadow-lg shadow-orange-600/30 ring-1 ring-inset ring-white/20
+                transition duration-300 ease-out
+                hover:-translate-y-0.5 hover:shadow-xl hover:shadow-orange-600/40
+                active:translate-y-0 active:scale-[0.98]
+                focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-orange-300
+                sm:w-auto
               "
             >
-              <Calculator size={18} />
-              {t("calculate_button")}
-            </motion.button>
-          </Link>
+              {/* Sheen sweeping across on hover */}
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/30 to-transparent opacity-0 transition-all duration-700 group-hover:left-full group-hover:opacity-100"
+              />
+              <span className="grid h-8 w-8 place-items-center rounded-lg bg-white/15">
+                <Calculator size={17} aria-hidden="true" />
+              </span>
+              <span>{t("calculate_button")}</span>
+              <ArrowRight
+                size={18}
+                aria-hidden="true"
+                className="-ml-1 transition-transform duration-300 group-hover:translate-x-1"
+              />
+            </Link>
+          </motion.div>
 
-          {/* Button 2 */}
-          <Link
-            href={`/${locale}/categories`}
-            className="flex items-center gap-2 cursor-pointer"
+          {/* Secondary: browse the products */}
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.5, duration: 0.5, ease: "easeOut" }}
+            className="w-full sm:w-auto"
           >
-            <motion.button
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1}}
-              transition={{ delay: 0.4, duration: 0.8 }}
+            <Link
+              href={`/${locale}/categories`}
               className="
-                cursor-pointer flex items-center gap-2 
-                border-2 border-orange-400 text-orange-600 
-                hover:bg-orange-50 font-semibold 
-                px-6 py-3 rounded-lg 
-                transition duration-300
-                w-full sm:w-auto
-                justify-center
+                group flex w-full items-center justify-center gap-3
+                rounded-xl border border-white/70 bg-white/70 backdrop-blur-md
+                px-6 py-3.5 font-semibold text-gray-900
+                shadow-md shadow-gray-900/5
+                transition duration-300 ease-out
+                hover:-translate-y-0.5 hover:border-orange-200 hover:bg-white hover:shadow-lg hover:shadow-orange-500/10
+                active:translate-y-0 active:scale-[0.98]
+                focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-orange-200
+                sm:w-auto
               "
             >
-              <Boxes size={18} />
-              {t("products_button")}
-            </motion.button>
-          </Link>
+              <span className="grid h-8 w-8 place-items-center rounded-lg bg-orange-50 text-orange-600 transition-colors duration-300 group-hover:bg-orange-100">
+                <Boxes size={17} aria-hidden="true" />
+              </span>
+              <span>{t("products_button")}</span>
+            </Link>
+          </motion.div>
         </div>
         {/* Badge */}
         <motion.div
