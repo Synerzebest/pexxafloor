@@ -77,8 +77,8 @@ type GuestPdfLabels = {
   totalInclVat: string;
 };
 
-const LOGO_URL = "/images/logo-print.png"; // trimmed logo, 900 x 163 px
-const LOGO_RATIO = 900 / 163;
+const LOGO_URL = "/images/pexxafloor-logo.png"; // jsPDF cannot embed SVG; 2400 x 415 px
+const LOGO_RATIO = 2400 / 415;
 const THUMB_MM = 11;
 
 /** Pack names are stored as "Pack ...": never prefix them a second time. */

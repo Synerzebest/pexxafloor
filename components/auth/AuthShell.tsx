@@ -55,7 +55,7 @@ export default function AuthShell({
 
         <div className="relative flex h-full flex-col justify-between p-12 text-white">
           <Link href={`/${locale}`} className="w-fit">
-            <Image src="/images/logo.png" alt="PexxaFloor" width={330} height={220} priority className="h-auto w-[260px] brightness-0 invert xl:w-[330px]" />
+            <Image src="/images/pexxafloor-logo.svg" alt="PexxaFloor" width={1200} height={208} priority unoptimized className="h-auto w-[240px] brightness-0 invert xl:w-[300px]" />
           </Link>
 
           <div className="max-w-md">
@@ -78,7 +78,7 @@ export default function AuthShell({
       <main className="flex min-h-dvh flex-col px-4 py-4 sm:px-8 sm:py-6">
         <div className="flex shrink-0 items-center justify-between">
           <Link href={`/${locale}`} className="lg:hidden">
-            <Image src="/images/logo.png" alt="PexxaFloor" width={210} height={140} priority className="h-auto w-[170px] sm:w-[210px]" />
+            <Image src="/images/pexxafloor-logo.svg" alt="PexxaFloor" width={1200} height={208} priority unoptimized className="h-auto w-[150px] sm:w-[180px]" />
           </Link>
           <div className="ml-auto flex items-center gap-2">
             <Link

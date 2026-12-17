@@ -78,12 +78,13 @@ export default function UpdatePasswordForm({
     <main className="flex min-h-screen items-center justify-center bg-gray-50 px-6 py-16">
       <div className="w-full max-w-md rounded-2xl border border-gray-100 bg-white px-8 py-10 shadow-sm">
         <Image
-          src="/images/logo.png"
+          src="/images/pexxafloor-logo.svg"
           alt="PexxaFloor"
-          width={95}
-          height={62}
+          width={1200}
+          height={208}
           priority
-          className="mx-auto opacity-90"
+          unoptimized
+          className="mx-auto h-auto w-[200px]"
         />
 
         <h1 className="mt-7 text-center text-3xl font-semibold tracking-tight text-gray-900">

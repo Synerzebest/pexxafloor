@@ -19,7 +19,7 @@ import { useQuotes } from '@/context/QuoteContext';
 import { FaWhatsapp } from 'react-icons/fa';
 import { useUserProfile } from '@/hooks/useUserProfile';
 
-const logoImage = "/images/logo.png";
+const logoImage = "/images/pexxafloor-logo.svg";
 const whatsappUrl = "https://wa.me/32494042932";
 type Translatable = {
   name_fr: string;
@@ -124,14 +124,15 @@ export default function Navbar() {
       {/* --- Bandeau principal --- */}
       <div className="flex items-center justify-between gap-4 px-4 bg-white">
         {/* Logo */}
-        <Link href={`/${locale}`} className="relative z-10 shrink-0 overflow-visible sm:mr-[110px]">
+        <Link href={`/${locale}`} className="relative z-10 shrink-0 px-2 py-3 sm:mr-6 sm:px-3 sm:py-4">
           <Image
             src={logoImage}
-            alt="Logo"
-            width={110}
-            height={80}
+            alt="PexxaFloor"
+            width={1200}
+            height={208}
             priority
-            className="pointer-events-none h-auto w-auto origin-left scale-150 object-contain"
+            unoptimized
+            className="pointer-events-none h-auto w-[140px] sm:w-[170px]"
           />
         </Link>
 

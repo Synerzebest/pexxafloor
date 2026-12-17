@@ -158,7 +158,7 @@ export function generateOrderEmailHtml({
   orderId, orderItems, orderTotal, title, mainText, statusLabel, steps, cancelled, pricesExclVat, deliveryAddress, editAddress, link, siteUrl, locale,
 }: EmailParams): string {
   const t = copy[locale];
-  const logoUrl = new URL("/images/logo-email.png", EMAIL_ASSETS_ORIGIN).toString();
+  const logoUrl = new URL("/images/pexxafloor-logo.png", EMAIL_ASSETS_ORIGIN).toString();
   const homeUrl = new URL(`/${locale}`, siteUrl).toString();
   const badgeBg = cancelled ? "#fef2f2" : "#fff7ed";
   const badgeColor = cancelled ? "#b91c1c" : "#c2410c";
@@ -188,7 +188,7 @@ export function generateOrderEmailHtml({
             <tr>
               <td align="center" style="padding-bottom:18px;">
                 <a href="${escapeHtml(homeUrl)}" style="text-decoration:none;">
-                  <img src="${escapeHtml(logoUrl)}" width="200" height="36" alt="PexxaFloor" style="display:block;width:200px;max-width:200px;height:auto;border:0;">
+                  <img src="${escapeHtml(logoUrl)}" width="200" height="35" alt="PexxaFloor" style="display:block;width:200px;max-width:200px;height:auto;border:0;">
                 </a>
               </td>
             </tr>
@@ -310,7 +310,7 @@ export function generateNoticeEmailHtml({
   button?: { label: string; url: string };
 }): string {
   const t = copy[locale];
-  const logoUrl = new URL("/images/logo-email.png", EMAIL_ASSETS_ORIGIN).toString();
+  const logoUrl = new URL("/images/pexxafloor-logo.png", EMAIL_ASSETS_ORIGIN).toString();
   return `<!DOCTYPE html>
 <html lang="${locale}">
   <head>
@@ -326,7 +326,7 @@ export function generateNoticeEmailHtml({
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;">
             <tr>
               <td align="center" style="padding-bottom:18px;">
-                <img src="${escapeHtml(logoUrl)}" width="200" height="36" alt="PexxaFloor" style="display:block;width:200px;max-width:200px;height:auto;border:0;">
+                <img src="${escapeHtml(logoUrl)}" width="200" height="35" alt="PexxaFloor" style="display:block;width:200px;max-width:200px;height:auto;border:0;">
               </td>
             </tr>
             <tr>
