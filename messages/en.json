@@ -501,6 +501,10 @@
       "productCount": "{count, plural, =0 {No products} one {# product} other {# products}}"
     },
     "Cart": {
+      "summaryTitle": "Summary",
+      "articleCount": "{count, plural, one {# item} other {# items}}",
+      "securePayment": "Secure payment via Stripe",
+      "deliveryAddressTitle": "Delivery address",
       "placeholderStreet": "e.g. Rue de la Loi 16, 1000 Brussels",
       "placeholderZip": "e.g. 1000",
       "placeholderCity": "e.g. Brussels",

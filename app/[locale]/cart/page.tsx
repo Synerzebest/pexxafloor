@@ -11,11 +11,32 @@ import Link from "next/link";
 import { ArrowRight, Calculator, ShoppingBag } from "lucide-react";
 
 export default function CartPage() {
-  const { items, updateQuantity, removeFromCart } = useCart();
+  const { items, hydrated, updateQuantity, removeFromCart } = useCart();
   const { user } = useCartCheckout();
   const { pricedItems, isPro } = useCartPricing(items, user);
   const t = useTranslations("Cart");
   const locale = useLocale();
+
+  // Cart not read from localStorage yet: skeleton rather than the "empty cart" message
+  if (!hydrated) {
+    return (
+      <>
+        <Navbar />
+        <main className="mx-auto max-w-6xl px-4 pb-24 pt-[calc(var(--navbar-height,4.5rem)+3rem)] sm:px-6" aria-busy="true">
+          <div className="mb-8 h-9 w-48 animate-pulse rounded-lg bg-gray-100" />
+          <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start lg:gap-8 xl:gap-10">
+            <div className="space-y-5">
+              {[0, 1].map((i) => (
+                <div key={i} className="h-36 animate-pulse rounded-2xl bg-gray-100" />
+              ))}
+            </div>
+            <div className="mt-8 h-64 animate-pulse rounded-2xl bg-gray-100 lg:mt-0" />
+          </div>
+        </main>
+        <Footer />
+      </>
+    );
+  }
 
   if (!items.length) {
     return (
@@ -72,21 +93,21 @@ export default function CartPage() {
     <>
       <Navbar />
 
-      <div className="max-w-4xl mx-auto py-12 px-4 relative top-32 mb-44">
-        <h1 className="text-3xl font-bold mb-8">
+      <main className="mx-auto max-w-6xl px-4 pb-24 pt-[calc(var(--navbar-height,4.5rem)+3rem)] sm:px-6">
+        <h1 className="mb-8 text-3xl font-bold">
           {t("myCart")}
         </h1>
 
-        <CartList
-          items={pricedItems}
-          isPro={isPro}
-          updateQuantity={updateQuantity}
-          removeFromCart={removeFromCart}
-          t={t}
-        />
-
-        <CheckoutSection items={pricedItems} isPro={isPro} />
-      </div>
+        <CheckoutSection items={pricedItems} isPro={isPro}>
+          <CartList
+            items={pricedItems}
+            isPro={isPro}
+            updateQuantity={updateQuantity}
+            removeFromCart={removeFromCart}
+            t={t}
+          />
+        </CheckoutSection>
+      </main>
 
       <Footer />
     </>

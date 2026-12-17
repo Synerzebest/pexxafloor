@@ -47,6 +47,8 @@ export type { PackItem, ProductItem, CartItem }
 
 type CartContextType = {
   items: CartItem[];
+  /** true once the cart has been read from localStorage (avoids flashing / overwriting an empty cart) */
+  hydrated: boolean;
   isOpen: boolean;
   openCart: () => void;
   closeCart: () => void;
@@ -61,23 +63,28 @@ const CartContext = createContext<CartContextType | undefined>(undefined);
 export function CartProvider({ children }: { children: React.ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
   const [isOpen, setIsOpen] = useState(false);
+  const [hydrated, setHydrated] = useState(false);
 
   // Charger le panier depuis localstorage
   useEffect(() => {
     const saved = localStorage.getItem("cart");
     if (saved) {
       try {
-        setItems(JSON.parse(saved));
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) setItems(parsed);
       } catch (e) {
         console.error("Erreur parse panier :", e);
       }
     }
+    setHydrated(true);
   }, []);
 
-  // Sauvegarder à chaque modification
+  // Sauvegarder à chaque modification — seulement après le chargement initial,
+  // sinon le panier vide de départ écrase celui enregistré (rafraîchissement, StrictMode)
   useEffect(() => {
+    if (!hydrated) return;
     localStorage.setItem("cart", JSON.stringify(items));
-  }, [items]);
+  }, [items, hydrated]);
 
   const openCart = () => setIsOpen(true);
   const closeCart = () => setIsOpen(false);
@@ -166,7 +173,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <CartContext.Provider value={{ items, isOpen, openCart, closeCart, addToCart, removeFromCart, updateQuantity, clearCart }}>
+    <CartContext.Provider value={{ items, hydrated, isOpen, openCart, closeCart, addToCart, removeFromCart, updateQuantity, clearCart }}>
       {children}
     </CartContext.Provider>
   );

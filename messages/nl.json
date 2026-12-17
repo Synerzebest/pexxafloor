@@ -501,6 +501,10 @@
       "productCount": "{count, plural, =0 {Geen producten} one {# product} other {# producten}}"
     },
     "Cart": {
+      "summaryTitle": "Overzicht",
+      "articleCount": "{count, plural, one {# artikel} other {# artikelen}}",
+      "securePayment": "Veilig betalen via Stripe",
+      "deliveryAddressTitle": "Leveringsadres",
       "placeholderStreet": "bv. Wetstraat 16, 1000 Brussel",
       "placeholderZip": "bv. 1000",
       "placeholderCity": "bv. Brussel",

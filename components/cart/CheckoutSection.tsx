@@ -2,7 +2,8 @@
 
 import { packInclVatCents } from "@/lib/pricing/pack";
 import { formatEuro, lineExclVatCents, lineInclVatCents } from "@/lib/pricing/vat";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { Lock } from "lucide-react";
 import { useLocale } from "next-intl";
 import { useTranslations } from "next-intl";
 import { useJsApiLoader, type Libraries } from "@react-google-maps/api";
@@ -28,6 +29,8 @@ type CartItem =
 type Props = {
   items: CartItem[];
   isPro: boolean;
+  /** Left column content (cart lines), rendered above the address form */
+  children?: ReactNode;
 };
 
 type AddressSelection = {
@@ -132,7 +135,7 @@ function DeliveryAddressAutocomplete({
   );
 }
 
-export default function CheckoutSection({ items, isPro }: Props) {
+export default function CheckoutSection({ items, isPro, children }: Props) {
   const locale = useLocale();
   const t = useTranslations("Cart");
   const [creditBalanceCents, setCreditBalanceCents] = useState(0);
@@ -180,6 +183,7 @@ export default function CheckoutSection({ items, isPro }: Props) {
       sum + (l.finalUnitInclVatCents != null ? l.finalUnitInclVatCents * l.quantity : lineInclVatCents(l.finalUnit, l.quantity)),
     0
   );
+  const itemCount = items.length;
   const baseTotal = baseTotalCents / 100;
   const finalTotal = finalTotalCents / 100;
   const discountTotal = (baseTotalCents - finalTotalCents) / 100;
@@ -322,11 +326,14 @@ export default function CheckoutSection({ items, isPro }: Props) {
   }
 
   return (
-    <div className="mt-10 space-y-6">
+    <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start lg:gap-8 xl:gap-10">
+      <div className="min-w-0 space-y-8">
+      {children}
       {user && (
         <>
           {/* Address */}
           <div className="bg-white p-5 rounded-xl border border-gray-100 shadow-sm space-y-4">
+        <h2 className="text-lg font-semibold text-gray-900">{t("deliveryAddressTitle")}</h2>
         {savedAddresses.length > 0 && (
           <div className="rounded-xl border border-orange-100 bg-orange-50/60 p-4">
             <label className="mb-2 block text-sm font-semibold text-gray-800">
@@ -452,68 +459,77 @@ export default function CheckoutSection({ items, isPro }: Props) {
         </>
       )}
 
-       {/* Sticky total */}
-        <div className="sticky bottom-0 bg-white border-t border-gray-100 shadow-lg p-4 sm:p-5 rounded-t-xl sm:rounded-xl">
-            <div className="w-full flex flex-col items-start justify-center gap-4">
+      </div>
 
-            {/* Summary, one amount per line */}
-            <dl className="w-full space-y-2 text-sm">
-              {isPro ? (
-                <>
-                  <SummaryLine label={t("grossTotalExclVat")} value={formatEuro(baseTotal, locale)} />
-                  <SummaryLine
-                    label={t("proDiscountExclVat")}
-                    value={`− ${formatEuro(discountTotal, locale)}`}
-                    valueClassName={hasDiscount ? "text-green-600" : undefined}
-                  />
-                  <SummaryLine label={t("netTotalExclVat")} value={formatEuro(finalTotal, locale)} strong />
-                </>
-              ) : (
-                <SummaryLine label={t("totalExclVat")} value={formatEuro(finalTotal, locale)} />
-              )}
+      {/* Summary: sticky at the bottom on mobile, sticky right column on large screens */}
+      <aside className="sticky bottom-0 z-10 mt-8 lg:bottom-auto lg:top-[calc(var(--navbar-height,4.5rem)+1.5rem)] lg:mt-0">
+        <div className="rounded-t-2xl border border-gray-100 bg-white p-4 shadow-[0_-8px_30px_-12px_rgba(0,0,0,0.15)] sm:rounded-2xl sm:p-5 lg:p-6 lg:shadow-[0_20px_50px_-24px_rgba(0,0,0,0.25)]">
+          <div className="mb-4 hidden items-baseline justify-between lg:flex">
+            <h2 className="text-lg font-semibold text-gray-900">{t("summaryTitle")}</h2>
+            <span className="text-sm text-gray-500">{t("articleCount", { count: itemCount })}</span>
+          </div>
 
-              <div className="!my-3 border-t border-gray-200" role="separator" />
-
-              {creditAppliedCents > 0 && (
+          {/* Summary, one amount per line */}
+          <dl className="w-full space-y-2 text-sm">
+            {isPro ? (
+              <>
+                <SummaryLine label={t("grossTotalExclVat")} value={formatEuro(baseTotal, locale)} />
                 <SummaryLine
-                  label={t("creditLine")}
-                  value={`− ${formatEuro(creditAppliedCents / 100, locale)}`}
-                  valueClassName="text-emerald-600"
+                  label={t("proDiscountExclVat")}
+                  value={`− ${formatEuro(discountTotal, locale)}`}
+                  valueClassName={hasDiscount ? "text-green-600" : undefined}
                 />
-              )}
-              <div className="flex items-baseline justify-between gap-4">
-                <dt className="text-base font-semibold text-gray-900">{t("totalInclVat")}</dt>
-                <dd className="text-2xl sm:text-3xl font-semibold tracking-tight text-orange-600 tabular-nums">
-                  {formatEuro(displayedTotalTVAC, locale)}
-                </dd>
-              </div>
-            </dl>
+                <SummaryLine label={t("netTotalExclVat")} value={formatEuro(finalTotal, locale)} strong />
+              </>
+            ) : (
+              <SummaryLine label={t("totalExclVat")} value={formatEuro(finalTotal, locale)} />
+            )}
 
-            {/* Checkout Button */}
+            <div className="!my-3 border-t border-gray-200" role="separator" />
+
+            {creditAppliedCents > 0 && (
+              <SummaryLine
+                label={t("creditLine")}
+                value={`− ${formatEuro(creditAppliedCents / 100, locale)}`}
+                valueClassName="text-emerald-600"
+              />
+            )}
+            <div className="flex items-baseline justify-between gap-4">
+              <dt className="text-base font-semibold text-gray-900">{t("totalInclVat")}</dt>
+              <dd className="text-2xl font-semibold tracking-tight text-orange-600 tabular-nums sm:text-3xl">
+                {formatEuro(displayedTotalTVAC, locale)}
+              </dd>
+            </div>
+          </dl>
+
+          {/* Checkout Button */}
+          <div className="mt-4 lg:mt-6">
             {!user ? (
-              <div className="w-full sm:w-auto">
-                <p className="mb-2 text-sm text-gray-500">
-                  {t("loginRequired")}
-                </p>
+              <>
+                <p className="mb-2 text-sm text-gray-500">{t("loginRequired")}</p>
                 <Link
                   href={`/${locale}/login?next=${encodeURIComponent(`/${locale}/cart`)}`}
-                  className="inline-flex h-12 w-full items-center justify-center rounded-lg bg-orange-600 px-5 text-base font-medium text-white transition hover:bg-orange-700 sm:w-auto"
+                  className="inline-flex h-12 w-full items-center justify-center rounded-xl bg-orange-600 px-5 text-base font-semibold text-white shadow-sm transition hover:bg-orange-700 hover:shadow-md"
                 >
                   {t("loginToCheckout")}
                 </Link>
-              </div>
+              </>
             ) : (
               <button
-                className="h-12 cursor-pointer rounded-lg bg-orange-600 px-4 py-2 text-base font-medium text-white duration-300 hover:bg-orange-700 disabled:cursor-not-allowed disabled:bg-gray-300 sm:h-auto sm:w-auto"
+                className="h-12 w-full cursor-pointer rounded-xl bg-orange-600 px-5 text-base font-semibold text-white shadow-sm transition hover:bg-orange-700 hover:shadow-md disabled:cursor-not-allowed disabled:bg-gray-300 disabled:shadow-none"
                 onClick={handleCheckout}
                 disabled={!isAddressValid || checkoutLoading}
               >
                 {checkoutLoading ? t("paymentLoading") : t("payment")}
               </button>
             )}
-
-            </div>
+            <p className="mt-3 hidden items-center justify-center gap-1.5 text-xs text-gray-400 lg:flex">
+              <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+              {t("securePayment")}
+            </p>
+          </div>
         </div>
+      </aside>
     </div>
   );
 }
