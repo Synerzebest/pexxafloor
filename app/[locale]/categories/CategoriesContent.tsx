@@ -6,6 +6,7 @@ import { ChevronRight } from "lucide-react";
 import { Category } from "@/types/CategoryType";
 import { useTranslations } from "next-intl";
 import HomeInfoSidebar from "@/components/HomeInfoSidebar";
+import CoverImage from "@/components/ui/CoverImage";
 
 type SupportedLocale = "fr" | "nl" | "en";
 
@@ -25,6 +26,9 @@ export default function CategoriesContent({
       : locale === "nl"
       ? obj.name_nl
       : obj.name_en;
+
+  // As soon as one category has an image, every card gets an image band (placeholder otherwise) to keep the grid even
+  const hasImages = categories.some((cat) => cat.image_url);
 
   return (
     <div className="relative top-12 mx-auto max-w-[1500px] space-y-14 px-4 py-16 md:px-8 sm:top-28">
@@ -54,24 +58,28 @@ export default function CategoriesContent({
             <Link
               key={cat.id}
               href={`/${locale}/categories/${cat.slug}`}
-              className="group relative flex min-h-36 flex-col justify-end rounded-2xl border border-gray-200 bg-gradient-to-br from-white to-gray-50/70 p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-orange-300 hover:shadow-lg sm:min-h-48"
+              className="group relative flex flex-col overflow-hidden rounded-2xl border border-gray-200 bg-gradient-to-br from-white to-gray-50/70 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-orange-300 hover:shadow-lg"
             >
-              <div className="space-y-2 pr-12">
-                <h2 className="text-2xl font-semibold transition group-hover:text-orange-600">
-                  {getName(cat)}
-                </h2>
-                <p className="text-sm text-gray-500">
-                  {t("productCount", {
-                    count: cat.subcategories?.reduce(
-                      (total, subcategory) => total + (subcategory.products?.length ?? 0),
-                      0
-                    ) ?? 0,
-                  })}
-                </p>
-              </div>
+              {hasImages && <CoverImage src={cat.image_url} alt={getName(cat)} />}
 
-              <div className="absolute bottom-6 right-6 flex h-10 w-10 items-center justify-center rounded-full bg-orange-50 transition group-hover:bg-orange-100">
-                <ChevronRight className="text-orange-600" />
+              <div className={`relative flex flex-1 flex-col justify-end p-6 ${hasImages ? "" : "min-h-36 sm:min-h-48"}`}>
+                <div className="space-y-2 pr-12">
+                  <h2 className="text-2xl font-semibold transition group-hover:text-orange-600">
+                    {getName(cat)}
+                  </h2>
+                  <p className="text-sm text-gray-500">
+                    {t("productCount", {
+                      count: cat.subcategories?.reduce(
+                        (total, subcategory) => total + (subcategory.products?.length ?? 0),
+                        0
+                      ) ?? 0,
+                    })}
+                  </p>
+                </div>
+
+                <div className="absolute bottom-6 right-6 flex h-10 w-10 items-center justify-center rounded-full bg-orange-50 transition group-hover:bg-orange-100">
+                  <ChevronRight className="text-orange-600" />
+                </div>
               </div>
             </Link>
           ))}

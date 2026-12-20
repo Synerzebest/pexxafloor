@@ -4,5 +4,6 @@ export interface SubCategoryFormValues {
     name_nl: string;
     name_en: string;
     order?: number | null;
+    image_url?: string | null;
   }
   

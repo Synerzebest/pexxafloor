@@ -241,7 +241,7 @@ export default function UserOrders() {
                         <div key={`${item.id}-${index}`} className="rounded-xl border border-gray-100 bg-white p-4">
                           <div className="flex items-center gap-4">
                             {getPackImage(item.slug) ? (
-                              <Image src={getPackImage(item.slug)!} alt={getPackName(item.slug, locale)} width={72} height={72} className="h-16 w-16 shrink-0 rounded-xl bg-gray-50 object-cover" />
+                              <Image src={getPackImage(item.slug)!} alt={getPackName(item.slug, locale)} width={72} height={72} sizes="216px" className="h-16 w-16 shrink-0 rounded-xl bg-gray-50 object-cover" />
                             ) : (
                               <div className="h-16 w-16 shrink-0 animate-pulse rounded-xl bg-gray-100" />
                             )}

@@ -8,14 +8,16 @@ import {
   Modal,
   Form,
   Input,
-  InputNumber,
   Select,
   message,
   Space,
+  Upload,
 } from "antd";
+import type { UploadFile } from "antd/es/upload/interface";
 import {
   EditOutlined,
   PlusOutlined,
+  HolderOutlined,
   DeleteOutlined,
 } from "@ant-design/icons";
 import { motion, AnimatePresence } from "framer-motion";
@@ -25,6 +27,8 @@ import type { Category } from "@/types/CategoryType";
 import type { SubCategory } from "@/types/SubCategoryType";
 import type { SubCategoryFormValues } from "@/types/SubCategoryFormValues";
 import CatalogSearch, { matchesCatalogSearch } from "./CatalogSearch";
+import CatalogOrderModal from "./CatalogOrderModal";
+import { sortByCatalogOrder } from "@/lib/catalog/order";
 
 interface Props {
   categories: Category[];
@@ -46,7 +50,31 @@ export default function SubcategorySection({
   const [deleting, setDeleting] = useState<SubCategory | null>(null);
   const [editing, setEditing] = useState<SubCategory | null>(null);
   const [search, setSearch] = useState("");
+  const [orderOpen, setOrderOpen] = useState(false);
+  const [fileList, setFileList] = useState<UploadFile[]>([]);
+  const [imageRemoved, setImageRemoved] = useState(false);
   const [form] = Form.useForm();
+
+  async function uploadSubcategoryImage(file: File) {
+    const ext = file.name.split(".").pop();
+    const fileName = `subcategories/${Date.now()}.${ext}`;
+    const { error } = await supabase.storage.from("images-categories").upload(fileName, file, { upsert: true });
+    if (error) throw error;
+    return supabase.storage.from("images-categories").getPublicUrl(fileName).data.publicUrl;
+  }
+
+  /** New file → upload; removed → null; untouched → current value */
+  async function resolveImageUrl(current: string | null) {
+    if (fileList.length && fileList[0].originFileObj) {
+      return uploadSubcategoryImage(fileList[0].originFileObj as File);
+    }
+    return imageRemoved ? null : current;
+  }
+
+  function resetImage(url?: string | null) {
+    setImageRemoved(false);
+    setFileList(url ? [{ uid: "-1", name: "image", status: "done", url }] : []);
+  }
 
   const filteredSubcategories = useMemo(
     () => subcategories.filter((subcategory) => {
@@ -66,9 +94,17 @@ export default function SubcategorySection({
 
   // --- AJOUT ---
   async function add(values:  SubCategoryFormValues) {
-    const ok = await slugInsert(supabase, "subcategories", values);
+    let imageUrl: string | null;
+    try {
+      imageUrl = await resolveImageUrl(null);
+    } catch (error: any) {
+      message.error("Erreur lors de l'upload de l'image : " + error.message);
+      return;
+    }
+    const ok = await slugInsert(supabase, "subcategories", { ...values, image_url: imageUrl });
     if (ok) {
       form.resetFields();
+      resetImage();
       setOpen(false);
       fetchAll();
     }
@@ -78,6 +114,14 @@ export default function SubcategorySection({
   async function update(values:  SubCategoryFormValues) {
     if (!editing) return;
 
+    let imageUrl: string | null;
+    try {
+      imageUrl = await resolveImageUrl(editing.image_url ?? null);
+    } catch (error: any) {
+      message.error("Erreur lors de l'upload de l'image : " + error.message);
+      return;
+    }
+
     const { error } = await supabase
       .from("subcategories")
       .update({
@@ -85,7 +129,7 @@ export default function SubcategorySection({
         name_fr: values.name_fr,
         name_nl: values.name_nl,
         name_en: values.name_en,
-        order: values.order ?? null,
+        image_url: imageUrl,
       })
       .eq("id", editing.id);
 
@@ -135,11 +179,16 @@ export default function SubcategorySection({
         </span>
       }
       extra={
+        <Space>
+        <Button icon={<HolderOutlined />} onClick={() => setOrderOpen(true)}>
+          Gérer l’ordre
+        </Button>
         <Button
           icon={<PlusOutlined />}
           onClick={() => {
             form.resetFields();
             setEditing(null);
+            resetImage();
             setOpen(true);
           }}
           style={{
@@ -153,6 +202,7 @@ export default function SubcategorySection({
         >
           Ajouter
         </Button>
+        </Space>
       }
     >
       <CatalogSearch
@@ -179,7 +229,19 @@ export default function SubcategorySection({
           },
           { title: "NL", dataIndex: "name_nl" },
           { title: "EN", dataIndex: "name_en" },
-          { title: "Ordre", dataIndex: "order" },
+          {
+            title: "Image",
+            render: (_, record: SubCategory) =>
+              record.image_url ? (
+                <img
+                  src={record.image_url}
+                  alt=""
+                  style={{ width: 40, height: 40, objectFit: "cover", borderRadius: 6 }}
+                />
+              ) : (
+                "-"
+              ),
+          },
           {
             title: "Actions",
             render: (_, record: SubCategory) => (
@@ -196,6 +258,7 @@ export default function SubcategorySection({
                   onClick={() => {
                     setEditing(record);
                     form.setFieldsValue(record);
+                    resetImage(record.image_url);
                     setOpen(true);
                   }}
                 />
@@ -287,8 +350,26 @@ export default function SubcategorySection({
                 >
                   <Input />
                 </Form.Item>
-                <Form.Item name="order" label="Ordre">
-                  <InputNumber style={{ width: "100%" }} />
+
+                <Form.Item label="Image de la sous-catégorie" extra="Format paysage conseillé (ex : 1200 × 675 px).">
+                  <Upload
+                    listType="picture-card"
+                    accept="image/*"
+                    fileList={fileList}
+                    maxCount={1}
+                    onChange={({ fileList }) => {
+                      setFileList(fileList);
+                      if (fileList.length === 0) setImageRemoved(true);
+                    }}
+                    customRequest={({ onSuccess }) => setTimeout(() => onSuccess?.("ok"), 0)}
+                  >
+                    {fileList.length < 1 && (
+                      <div>
+                        <PlusOutlined />
+                        <div style={{ marginTop: 8 }}>Uploader</div>
+                      </div>
+                    )}
+                  </Upload>
                 </Form.Item>
 
                 <motion.div
@@ -344,6 +425,16 @@ export default function SubcategorySection({
           </Modal>
         )}
       </AnimatePresence>
+      <CatalogOrderModal
+        open={orderOpen}
+        onClose={() => setOrderOpen(false)}
+        onSaved={fetchAll}
+        supabase={supabase}
+        table="subcategories"
+        title="Ordre d’affichage des sous-catégories"
+        description="Faites glisser les sous-catégories dans chaque catégorie. L’ordre est appliqué au menu et aux pages du catalogue."
+        groups={sortByCatalogOrder(categories).map((category) => ({ key: category.id, title: category.name_fr, items: subcategories.filter((sub) => sub.category_id === category.id) })).filter((group) => group.items.length > 0)}
+      />
     </Card>
   );
 }

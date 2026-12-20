@@ -8,12 +8,11 @@ import {
   Modal,
   Form,
   Input,
-  InputNumber,
   Select,
   message,
   Space,
 } from "antd";
-import { EditOutlined, PlusOutlined, DeleteOutlined } from "@ant-design/icons";
+import { EditOutlined, PlusOutlined, DeleteOutlined, HolderOutlined } from "@ant-design/icons";
 import { motion, AnimatePresence } from "framer-motion";
 import { slugInsert } from "@/hooks/slugInsert";
 
@@ -24,6 +23,8 @@ import type { SubSubCategory } from "@/types/SubSubCategoryType";
 import type { SubSubFormValues } from "@/types/SubSubFormValuesType";
 import type { ColumnsType } from "antd/es/table";
 import CatalogSearch, { matchesCatalogSearch } from "./CatalogSearch";
+import CatalogOrderModal from "./CatalogOrderModal";
+import { sortByCatalogOrder } from "@/lib/catalog/order";
 
 export default function SubSubcategorySection({
   categories,
@@ -46,6 +47,7 @@ export default function SubSubcategorySection({
   const [editing, setEditing] = useState<SubSubCategory | null>(null);
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [search, setSearch] = useState("");
+  const [orderOpen, setOrderOpen] = useState(false);
 
   const [form] = Form.useForm<SubSubFormValues>();
 
@@ -94,7 +96,6 @@ export default function SubSubcategorySection({
         name_fr: values.name_fr,
         name_nl: values.name_nl,
         name_en: values.name_en,
-        order: values.order ?? null,
       })
       .eq("id", editing.id);
 
@@ -152,7 +153,6 @@ export default function SubSubcategorySection({
     },
     { title: "NL", dataIndex: "name_nl" },
     { title: "EN", dataIndex: "name_en" },
-    { title: "Ordre", dataIndex: "order" },
     {
       title: "Actions",
       render: (_: unknown, record: SubSubCategory) => (
@@ -178,7 +178,6 @@ export default function SubSubcategorySection({
                 name_fr: record.name_fr,
                 name_nl: record.name_nl,
                 name_en: record.name_en,
-                order: record.order ?? undefined,
               });              
 
               setOpen(true);
@@ -212,6 +211,10 @@ export default function SubSubcategorySection({
         </span>
       }
       extra={
+        <Space>
+        <Button icon={<HolderOutlined />} onClick={() => setOrderOpen(true)}>
+          Gérer l’ordre
+        </Button>
         <Button
           icon={<PlusOutlined />}
           onClick={() => {
@@ -231,6 +234,7 @@ export default function SubSubcategorySection({
         >
           Ajouter
         </Button>
+        </Space>
       }
     >
       <CatalogSearch
@@ -323,10 +327,6 @@ export default function SubSubcategorySection({
                   <Input />
                 </Form.Item>
 
-                <Form.Item name="order" label="Ordre">
-                  <InputNumber style={{ width: "100%" }} />
-                </Form.Item>
-
                 <Button type="primary" htmlType="submit" block style={{ backgroundColor: orange, borderColor: orange, height: "48px" }}>
                   {editing ? "Mettre à jour" : "Enregistrer"}
                 </Button>
@@ -364,6 +364,16 @@ export default function SubSubcategorySection({
           </Modal>
         )}
       </AnimatePresence>
+      <CatalogOrderModal
+        open={orderOpen}
+        onClose={() => setOrderOpen(false)}
+        onSaved={fetchAll}
+        supabase={supabase}
+        table="subsubcategories"
+        title="Ordre d’affichage des sous-sous-catégories"
+        description="Faites glisser les sous-sous-catégories dans chaque sous-catégorie. L’ordre est appliqué au menu et aux pages du catalogue."
+        groups={sortByCatalogOrder(categories).flatMap((category) => sortByCatalogOrder(subcategories.filter((sub) => sub.category_id === category.id)).map((sub) => ({ key: sub.id, title: `${category.name_fr} › ${sub.name_fr}`, items: subsubcategories.filter((ssc) => ssc.subcategory_id === sub.id) }))).filter((group) => group.items.length > 0)}
+      />
     </Card>
   );
 }

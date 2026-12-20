@@ -90,7 +90,8 @@ export default function CartDrawer() {
                               alt={item.product?.name || t("product")}
                               width={60}
                               height={60}
-                              className="rounded-md"
+                              sizes="180px"
+                              className="h-[60px] w-[60px] shrink-0 rounded-md bg-gray-50 object-cover"
                             />
                             <p className="font-medium text-gray-800 leading-tight">
                               {item.product?.name ?? t("product")}

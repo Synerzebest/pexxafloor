@@ -50,13 +50,17 @@ export default function CartItem({
         {/* ---- LEFT SIDE (IMAGE + TEXT) ---- */}
         <div className="flex gap-4">
           {imageSrc ? (
-            <Image
-              src={imageSrc}
-              alt={isProduct ? item.product?.name || "" : packName}
-              width={90}
-              height={90}
-              className="shrink-0 rounded-lg object-cover w-20 h-20 sm:w-[90px] sm:h-[90px]"
-            />
+            // Square crop (object-cover) of often landscape photos (packs are 2:1): the file must be
+            // picked for the cropped width, not the box width, otherwise it gets upscaled and blurry
+            <div className="relative shrink-0 overflow-hidden rounded-lg bg-gray-50 w-20 h-20 sm:w-[90px] sm:h-[90px]">
+              <Image
+                src={imageSrc}
+                alt={isProduct ? item.product?.name || "" : packName}
+                fill
+                sizes="270px"
+                className="object-cover"
+              />
+            </div>
           ) : (
             <div className="shrink-0 animate-pulse rounded-lg bg-gray-100 w-20 h-20 sm:w-[90px] sm:h-[90px]" />
           )}

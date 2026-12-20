@@ -8,13 +8,13 @@ import {
   Modal,
   Form,
   Input,
-  InputNumber,
   message,
   Space,
 } from "antd";
 import {
   EditOutlined,
   PlusOutlined,
+  HolderOutlined,
   DeleteOutlined,
 } from "@ant-design/icons";
 import { motion, AnimatePresence } from "framer-motion";
@@ -25,6 +25,8 @@ import { CategoryFormValues } from "@/types/CategoryFormValuesType";
 import { Upload } from "antd";
 import type { UploadFile } from "antd/es/upload/interface";
 import CatalogSearch, { matchesCatalogSearch } from "./CatalogSearch";
+import CatalogOrderModal from "./CatalogOrderModal";
+import { sortByCatalogOrder } from "@/lib/catalog/order";
 
 export default function CategorySection({
   categories,
@@ -44,6 +46,7 @@ export default function CategorySection({
   const [fileList, setFileList] = useState<UploadFile[]>([]);
   const [imageRemoved, setImageRemoved] = useState(false);
   const [search, setSearch] = useState("");
+  const [orderOpen, setOrderOpen] = useState(false);
   const [form] = Form.useForm();
 
   const filteredCategories = useMemo(
@@ -98,7 +101,6 @@ export default function CategorySection({
         name_fr: values.name_fr,
         name_nl: values.name_nl,
         name_en: values.name_en,
-        order: values.order ?? null,
         image_url: imageUrl,
       })
       .eq("id", editing.id);
@@ -169,6 +171,10 @@ export default function CategorySection({
         </span>
       }
       extra={
+        <Space>
+        <Button icon={<HolderOutlined />} onClick={() => setOrderOpen(true)}>
+          Gérer l’ordre
+        </Button>
         <Button
           icon={<PlusOutlined />}
           onClick={() => {
@@ -187,6 +193,7 @@ export default function CategorySection({
         >
           Ajouter
         </Button>
+        </Space>
       }
     >
       <CatalogSearch
@@ -203,7 +210,6 @@ export default function CategorySection({
         loading={loading}
         columns={[
           { title: "Nom", dataIndex: "name_fr" },          
-          { title: "Ordre", dataIndex: "order" },
           {
             title: "Image",
             render: (_, record) =>
@@ -329,9 +335,6 @@ export default function CategorySection({
                 >
                   <Input />
                 </Form.Item>
-                <Form.Item name="order" label="Ordre">
-                  <InputNumber style={{ width: "100%" }} />
-                </Form.Item>
 
                 <Form.Item label="Image de la catégorie">
                 <Upload
@@ -406,6 +409,16 @@ export default function CategorySection({
           </Modal>
         )}
       </AnimatePresence>
+      <CatalogOrderModal
+        open={orderOpen}
+        onClose={() => setOrderOpen(false)}
+        onSaved={fetchAll}
+        supabase={supabase}
+        table="categories"
+        title="Ordre d’affichage des catégories"
+        description="Faites glisser les catégories. L’ordre est appliqué au menu, à la page Catégories et à tout le site."
+        groups={[{ key: "all", items: categories }]}
+      />
     </Card>
   );
 }

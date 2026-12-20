@@ -21,16 +21,22 @@ export function useFetchStoreData() {
       supabase
         .from("categories")
         .select("*")
+        // Display order (drag and drop), unordered last, then by name
+        .order("order", { ascending: true, nullsFirst: false })
         .order("name_fr", { ascending: true }),
   
       supabase
         .from("subcategories")
         .select("*")
+        // Display order (drag and drop), unordered last, then by name
+        .order("order", { ascending: true, nullsFirst: false })
         .order("name_fr", { ascending: true }),
   
       supabase
         .from("subsubcategories")
         .select("*")
+        // Display order (drag and drop), unordered last, then by name
+        .order("order", { ascending: true, nullsFirst: false })
         .order("name_fr", { ascending: true }),
   
       supabase

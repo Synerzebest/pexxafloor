@@ -1,4 +1,5 @@
 import { categoryMetadata } from "@/lib/seo/catalog";
+import { sortCatalogChildren } from "@/lib/catalog/order";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; category: string; subcategory: string }> }) {
   return categoryMetadata(await params);
 }
@@ -58,6 +59,7 @@ export default async function SubcategoryPage({
       subsubcategories:subsubcategories!subsubcategories_subcategory_id_fkey (
         id,
         slug,
+        order,
         name_fr,
         name_nl,
         name_en,
@@ -89,7 +91,8 @@ export default async function SubcategoryPage({
     return notFound();
   }
 
-  const subcat = data as unknown as SubCategory;
+  // Sub-subcategories in the admin drag-and-drop order
+  const subcat = sortCatalogChildren(data as unknown as SubCategory);
 
   const { data: categoryData, error: catErr } = await supabase
     .from("categories")

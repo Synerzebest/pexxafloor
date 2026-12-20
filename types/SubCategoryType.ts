@@ -8,6 +8,7 @@ export type SubCategory = {
   name_nl: string;
   name_en: string;
   category_id: string;
+  image_url?: string | null;
   products: Product[];
   subsubcategories: SubSubCategory[];
 };

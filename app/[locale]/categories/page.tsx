@@ -1,4 +1,5 @@
 import { staticMetadata } from "@/lib/seo/metadata";
+import { sortCatalogTree } from "@/lib/catalog/order";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   return staticMetadata((await params).locale, "categories");
 }
@@ -24,14 +25,15 @@ export default async function CategoriesPage() {
       name_fr,
       name_nl,
       name_en,
+      image_url,
+      order,
       subcategories:subcategories!subcategories_category_id_fkey (
         id,
         products:products!products_subcategory_id_fkey (
           id
         )
       )
-    `)
-    .order("id");
+    `);
 
   if (error || !data) return notFound();
 
@@ -40,7 +42,7 @@ export default async function CategoriesPage() {
       <Navbar />
       <ProBadge />
       <CategoriesContent
-        categories={data as unknown as Category[]}
+        categories={sortCatalogTree(data as unknown as Category[])}
         locale={locale}
       />
       <Footer />

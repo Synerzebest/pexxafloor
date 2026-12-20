@@ -1,4 +1,5 @@
 import { categoryMetadata } from "@/lib/seo/catalog";
+import { sortCatalogChildren } from "@/lib/catalog/order";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; category: string }> }) {
   return categoryMetadata(await params);
 }
@@ -33,11 +34,7 @@ export default async function CategoryPage({
     discount,
 
     subcategories:subcategories!subcategories_category_id_fkey (
-      id,
-      slug,
-      name_fr,
-      name_nl,
-      name_en,
+      *,
 
       products:products!products_subcategory_id_fkey (
         id,
@@ -99,7 +96,8 @@ export default async function CategoryPage({
 
   if (error || !data) return notFound();
 
-  const categoryData = data as unknown as Category | null;
+  // Subcategories in the admin drag-and-drop order
+  const categoryData = data ? sortCatalogChildren(data as unknown as Category) : null;
   if (!categoryData) return notFound();
 
   return (

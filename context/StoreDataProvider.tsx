@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState } from "react";
+import { sortCatalogTree } from "@/lib/catalog/order";
 import { supabase } from "@/lib/supabaseClient";
 import { Category } from "@/types/CategoryType";
 
@@ -37,20 +38,20 @@ export function StoreDataProvider({ children }: { children: React.ReactNode }) {
     const { data, error } = await supabase
       .from("categories")
       .select(`
-        id, slug, name_fr, name_nl, name_en, image_url,
+        id, slug, name_fr, name_nl, name_en, image_url, order,
         subcategories:subcategories!category_id (
-          id, slug, name_fr, name_nl, name_en,
+          id, slug, name_fr, name_nl, name_en, order,
           subsubcategories:subsubcategories!subsubcategories_subcategory_id_fkey (
-            id, slug, name_fr, name_nl, name_en
+            id, slug, name_fr, name_nl, name_en, order
           )
         )
-      `)
-      .order("order");
+      `);
 
     if (error) {
       console.error("Erreur fetch catégories:", error);
     } else {
-      setCategories(data as unknown as Category[]);
+      // Admin drag-and-drop order at every level (menu, mobile menu...)
+      setCategories(sortCatalogTree(data as unknown as Category[]));
     }
 
     setLoading(false);

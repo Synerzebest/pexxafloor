@@ -8,6 +8,7 @@ import { Category } from "@/types/CategoryType";
 import { SubSubCategory } from "@/types/SubSubCategoryType";
 import { useUserProfile } from "@/hooks/useUserProfile";
 import { useTranslations } from "next-intl";
+import CoverImage from "@/components/ui/CoverImage";
 
 type SupportedLocale = "fr" | "nl" | "en";
 
@@ -24,6 +25,8 @@ export default function CategoryContent({
   const getName = (
     obj: { name_fr: string; name_nl: string; name_en: string }
   ) => (locale === "fr" ? obj.name_fr : locale === "nl" ? obj.name_nl : obj.name_en);
+
+  const hasSubImages = category.subcategories?.some((sub) => sub.image_url) ?? false;
 
   return (
     <div className="max-w-7xl mx-auto px-4 md:px-8 py-16 space-y-12 relative top-28">
@@ -46,10 +49,18 @@ export default function CategoryContent({
             <Link
               key={sub.id}
               href={`/${locale}/categories/${category.slug}/${sub.slug}`}
-              className="group relative flex items-center justify-between p-5 rounded-xl 
+              className="group relative flex flex-col overflow-hidden rounded-xl
                         bg-white border border-gray-200 hover:border-orange-400
                         shadow-sm hover:shadow-md transition"
             >
+              {hasSubImages && (
+                <CoverImage
+                  src={sub.image_url}
+                  alt={getName(sub)}
+                  sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw"
+                />
+              )}
+              <div className="flex flex-1 items-center justify-between gap-4 p-5">
               <div>
                 <h2 className="text-xl font-semibold group-hover:text-orange-600 transition">
                   {getName(sub)}
@@ -66,6 +77,7 @@ export default function CategoryContent({
                           transition shadow-inner"
               >
                 <ChevronRight className="text-orange-600" />
+              </div>
               </div>
             </Link>
           ))}
