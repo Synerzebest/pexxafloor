@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "sonner";
 import { useEffect, useMemo, useState } from "react";
 import {
   Card,
@@ -7,7 +8,6 @@ import {
   Button,
   Modal,
   Space,
-  message,
 } from "antd";
 import {
   EditOutlined,
@@ -52,6 +52,7 @@ export default function ProductSection({
   const [orderedProducts, setOrderedProducts] = useState<Product[]>(products);
   const [draggedId, setDraggedId] = useState<string | null>(null);
   const [savingOrder, setSavingOrder] = useState(false);
+  const [deletingBusy, setDeletingBusy] = useState(false);
 
   useEffect(() => setOrderedProducts(products), [products]);
 
@@ -106,8 +107,8 @@ export default function ProductSection({
     const results = await Promise.all(updates);
     const error = results.find((result) => result.error)?.error;
     setSavingOrder(false);
-    if (error) return message.error("Impossible d’enregistrer l’ordre : " + error.message);
-    message.success("Ordre d’affichage enregistré !");
+    if (error) return toast.error("Ordre non enregistré", { description: error.message });
+    toast.success("Ordre d’affichage enregistré !");
     setOrderOpen(false);
     fetchAll();
   }
@@ -136,17 +137,19 @@ export default function ProductSection({
   async function confirmDelete() {
     if (!deleting) return;
 
+    setDeletingBusy(true);
     const { error } = await supabase
       .from("products")
       .delete()
       .eq("id", deleting.id);
+    setDeletingBusy(false);
 
     if (error) {
-      message.error("Erreur lors de la suppression : " + error.message);
+      toast.error("Suppression impossible", { description: error.message });
       return;
     }
 
-    message.success("Produit supprimé !");
+    toast.success("Produit supprimé", { description: deleting.name_fr });
     setDeleting(null);
     setOpenDelete(false);
     fetchAll();
@@ -417,6 +420,7 @@ export default function ProductSection({
                 <Button
                   danger
                   type="primary"
+                  loading={deletingBusy}
                   onClick={confirmDelete}
                   style={{
                     background: "#dc2626",

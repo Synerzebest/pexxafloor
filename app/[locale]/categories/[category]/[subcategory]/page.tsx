@@ -57,12 +57,7 @@ export default async function SubcategoryPage({
       ),
 
       subsubcategories:subsubcategories!subsubcategories_subcategory_id_fkey (
-        id,
-        slug,
-        order,
-        name_fr,
-        name_nl,
-        name_en,
+        *,
 
         products:products!products_subsub_id_fkey (
           id,

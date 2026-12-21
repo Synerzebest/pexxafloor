@@ -2,6 +2,8 @@
 
 import Image from "next/image";
 import { Switch } from "antd";
+import { useState } from "react";
+import { toast } from "sonner";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Product } from "../../../types/ProductType";
 
@@ -16,12 +18,21 @@ export default function AdminBestSellerSection({
   supabase,
   fetchAll,
 }: Props) {
-  const toggle = async (id: string, value: boolean) => {
-    await supabase
+  const [pendingId, setPendingId] = useState<string | null>(null);
+
+  const toggle = async (product: Product, value: boolean) => {
+    setPendingId(product.id);
+    const { error } = await supabase
       .from("products")
       .update({ is_best_seller: value })
-      .eq("id", id);
+      .eq("id", product.id);
+    setPendingId(null);
 
+    if (error) {
+      toast.error("Best-seller non modifié", { description: error.message });
+      return;
+    }
+    toast.success(value ? "Ajouté aux best-sellers" : "Retiré des best-sellers", { description: product.name_fr });
     fetchAll();
   };
 
@@ -87,8 +98,9 @@ export default function AdminBestSellerSection({
             <Switch
               className="shrink-0"
               checked={!!p.is_best_seller}
+              loading={pendingId === p.id}
               onChange={(checked) =>
-                toggle(p.id, checked)
+                toggle(p, checked)
               }
               checkedChildren="Oui"
               unCheckedChildren="Non"

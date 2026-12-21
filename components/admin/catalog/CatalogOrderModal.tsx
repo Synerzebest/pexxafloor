@@ -1,7 +1,8 @@
 "use client";
 
+import { toast } from "sonner";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Button, Modal, message } from "antd";
+import { Button, Modal } from "antd";
 import { HolderOutlined } from "@ant-design/icons";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { sortByCatalogOrder } from "@/lib/catalog/order";
@@ -78,6 +79,7 @@ export default function CatalogOrderModal<T extends OrderItem>({
         .filter((item) => item.previous !== item.order)
     );
     if (!changes.length) {
+      toast.info("Aucun changement d’ordre à enregistrer");
       onClose();
       return;
     }
@@ -90,10 +92,10 @@ export default function CatalogOrderModal<T extends OrderItem>({
 
     const error = results.find((result) => result.error)?.error;
     if (error) {
-      message.error("Impossible d’enregistrer l’ordre : " + error.message);
+      toast.error("Ordre non enregistré", { description: error.message });
       return;
     }
-    message.success("Ordre d’affichage enregistré !");
+    toast.success("Ordre d’affichage enregistré !");
     onClose();
     onSaved();
   }

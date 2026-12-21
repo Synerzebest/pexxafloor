@@ -10,6 +10,7 @@ import { Category } from "@/types/CategoryType";
 import { useUserProfile } from "@/hooks/useUserProfile";
 import ProductCardSkeleton from "@/components/ui/Skeleton";
 import { useTranslations } from "next-intl";
+import CoverImage from "@/components/ui/CoverImage";
 
 type SupportedLocale = "fr" | "nl" | "en";
 
@@ -39,6 +40,7 @@ export default function SubCategoryContent({
       : obj.name_en;
 
   const hasSubSub = subcategory.subsubcategories.length > 0;
+  const hasSubSubImages = subcategory.subsubcategories.some((ssc) => ssc.image_url);
   const directProducts = (subcategory.products || []).filter(
     (product) => !product.subsub_id
   ).sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
@@ -115,10 +117,18 @@ export default function SubCategoryContent({
             <Link
               key={ssc.id}
               href={`/${locale}/categories/${category.slug}/${subcategory.slug}/${ssc.slug}`}
-              className="group relative flex items-center justify-between p-5 rounded-xl 
+              className="group relative flex flex-col overflow-hidden rounded-xl
                          bg-white border border-gray-200 hover:border-orange-400
                          shadow-sm hover:shadow-md transition"
             >
+              {hasSubSubImages && (
+                <CoverImage
+                  src={ssc.image_url}
+                  alt={getName(ssc)}
+                  sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw"
+                />
+              )}
+              <div className="flex flex-1 items-center justify-between gap-4 p-5">
               <div>
                 <h2 className="text-xl font-semibold group-hover:text-orange-600 transition">
                   {getName(ssc)}
@@ -135,6 +145,7 @@ export default function SubCategoryContent({
                            transition shadow-inner"
               >
                 <ChevronRight className="text-orange-600" />
+              </div>
               </div>
             </Link>
           ))}

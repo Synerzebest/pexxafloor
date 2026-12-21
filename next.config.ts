@@ -11,7 +11,10 @@ const nextConfig: NextConfig = {
         }));
     },
     images: {
-        domains: ['vbyhfzeojpmwnhkyjnrt.supabase.co', 'lh3.googleusercontent.com']
+        domains: ['vbyhfzeojpmwnhkyjnrt.supabase.co', 'lh3.googleusercontent.com'],
+        // Supabase serves storage files as "no-cache", which made the browser re-check every image
+        // on each visit. Uploads always get a new file name (timestamp), so a long cache is safe.
+        minimumCacheTTL: 60 * 60 * 24 * 30,
     }
 };
 

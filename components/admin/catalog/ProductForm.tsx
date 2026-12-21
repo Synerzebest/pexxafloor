@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "sonner";
 import { useState, useEffect } from "react";
 import {
   Form,
@@ -7,7 +8,6 @@ import {
   InputNumber,
   Button,
   Upload,
-  message,
   Select,
 } from "antd";
 import type { UploadFile } from "antd/es/upload/interface";
@@ -119,8 +119,10 @@ export default function ProductForm({
       } else {
         await addProduct(values);
       }
-    } catch (err) {
-      message.error("Une erreur est survenue");
+    } catch (err: any) {
+      toast.error(editing ? "Produit non mis à jour" : "Produit non ajouté", {
+        description: err?.message || "Une erreur est survenue",
+      });
     } finally {
       setLoading(false);
     }
@@ -155,8 +157,8 @@ export default function ProductForm({
 
     if (error || !prod) throw new Error(error?.message);
 
-    await handleImageUpload(prod.id);
-    message.success("Produit ajouté !");
+    await saveImagesWithFeedback(prod.id);
+    toast.success("Produit ajouté", { description: values.name_fr });
     closeModal();
     fetchAll();
   }
@@ -171,10 +173,21 @@ export default function ProductForm({
 
     if (error) throw new Error(error.message);
 
-    await handleImageUpload(editing.id);
-    message.success("Produit mis à jour !");
+    await saveImagesWithFeedback(editing.id);
+    toast.success("Produit mis à jour", { description: values.name_fr });
     closeModal();
     fetchAll();
+  }
+
+  /** The product itself is saved: an image failure is reported without hiding that */
+  async function saveImagesWithFeedback(productId: string) {
+    try {
+      await handleImageUpload(productId);
+    } catch (err: any) {
+      toast.warning("Produit enregistré, mais les images n’ont pas pu être mises à jour", {
+        description: err?.message,
+      });
+    }
   }
 
   async function handleImageUpload(productId: string) {
@@ -231,7 +244,8 @@ export default function ProductForm({
       });
 
       const results = await Promise.all(uploadPromises);
-      await supabase.from("product_images").insert(results);
+      const { error: insertError } = await supabase.from("product_images").insert(results);
+      if (insertError) throw insertError;
     }
   }
 

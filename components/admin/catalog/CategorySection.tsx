@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "sonner";
 import { useMemo, useState } from "react";
 import {
   Card,
@@ -8,7 +9,6 @@ import {
   Modal,
   Form,
   Input,
-  message,
   Space,
 } from "antd";
 import {
@@ -22,10 +22,9 @@ import { slugInsert } from "@/hooks/slugInsert";
 import type { Category } from "@/types/CategoryType";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { CategoryFormValues } from "@/types/CategoryFormValuesType";
-import { Upload } from "antd";
-import type { UploadFile } from "antd/es/upload/interface";
 import CatalogSearch, { matchesCatalogSearch } from "./CatalogSearch";
 import CatalogOrderModal from "./CatalogOrderModal";
+import { CatalogImageField, CatalogImageThumb, useCatalogImage } from "./CatalogImageField";
 import { sortByCatalogOrder } from "@/lib/catalog/order";
 
 export default function CategorySection({
@@ -43,10 +42,11 @@ export default function CategorySection({
   const [openDelete, setOpenDelete] = useState(false);
   const [deleting, setDeleting] = useState<Category | null>(null);
   const [editing, setEditing] = useState<Category | null>(null);
-  const [fileList, setFileList] = useState<UploadFile[]>([]);
-  const [imageRemoved, setImageRemoved] = useState(false);
   const [search, setSearch] = useState("");
   const [orderOpen, setOrderOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [deletingBusy, setDeletingBusy] = useState(false);
+  const image = useCatalogImage(supabase, "categories");
   const [form] = Form.useForm();
 
   const filteredCategories = useMemo(
@@ -58,43 +58,22 @@ export default function CategorySection({
 
   // --- Ajout ---
   async function add(values: CategoryFormValues) {
-    let imageUrl: string | null = null;
-  
-    if (fileList.length && fileList[0].originFileObj) {
-      imageUrl = await uploadCategoryImage(
-        fileList[0].originFileObj as File
-      );
-    }
-  
-    const ok = await slugInsert(supabase, "categories", {
-      ...values,
-      image_url: imageUrl,
-    });
-  
+    const imageUrl = await image.resolveUrl(null);
+    const ok = await slugInsert(supabase, "categories", { ...values, image_url: imageUrl });
     if (ok) {
       form.resetFields();
-      setFileList([]);
+      image.reset();
       setOpen(false);
       fetchAll();
     }
-  }  
+  }
 
   // --- Mise à jour ---
   async function update(values: CategoryFormValues) {
     if (!editing) return;
   
-    let imageUrl = editing.image_url ?? null;
+    const imageUrl = await image.resolveUrl(editing.image_url ?? null);
 
-    if (imageRemoved) {
-      imageUrl = null;
-    }
-  
-    if (fileList.length && fileList[0].originFileObj) {
-      imageUrl = await uploadCategoryImage(
-        fileList[0].originFileObj as File
-      );
-    }
-  
     const { error } = await supabase
       .from("categories")
       .update({
@@ -106,13 +85,13 @@ export default function CategorySection({
       .eq("id", editing.id);
   
     if (error) {
-      message.error(error.message);
+      toast.error("Catégorie non mise à jour", { description: error.message });
       return;
     }
   
-    message.success("Catégorie mise à jour !");
+    toast.success("Catégorie mise à jour", { description: values.name_fr });
     setEditing(null);
-    setFileList([]);
+    image.reset();
     setOpen(false);
     form.resetFields();
     fetchAll();
@@ -121,44 +100,36 @@ export default function CategorySection({
   // --- Suppression ---
   async function confirmDelete() {
     if (!deleting) return;
-
+    setDeletingBusy(true);
     const { error } = await supabase
       .from("categories")
       .delete()
       .eq("id", deleting.id);
+    setDeletingBusy(false);
 
     if (error) {
-      message.error("Erreur lors de la suppression : " + error.message);
+      toast.error("Suppression impossible", { description: error.message.includes("foreign key") ? "Cette catégorie contient encore des éléments (sous-catégories ou produits). Déplacez-les ou supprimez-les d’abord." : error.message });
       return;
     }
 
-    message.success("Catégorie supprimée !");
+    toast.success("Catégorie supprimée", { description: deleting.name_fr });
     setDeleting(null);
     setOpenDelete(false);
     fetchAll();
   }
 
-  async function uploadCategoryImage(file: File) {
-    const ext = file.name.split(".").pop();
-    const fileName = `${Date.now()}.${ext}`;
-  
-    const { error } = await supabase.storage
-      .from("images-categories")
-      .upload(fileName, file, { upsert: true });
-  
-    if (error) throw error;
-  
-    const { data } = supabase.storage
-      .from("images-categories")
-      .getPublicUrl(fileName);
-  
-    return data.publicUrl;
-  }
   
 
   async function handleSubmit(values: CategoryFormValues) {
-    if (editing) await update(values);
-    else await add(values);
+    setSaving(true);
+    try {
+      if (editing) await update(values);
+      else await add(values);
+    } catch (error: any) {
+      toast.error("Enregistrement impossible", { description: error?.message ?? String(error) });
+    } finally {
+      setSaving(false);
+    }
   }
 
   const orange = "#f97316";
@@ -180,6 +151,7 @@ export default function CategorySection({
           onClick={() => {
             form.resetFields();
             setEditing(null);
+            image.reset();
             setOpen(true);
           }}
           style={{
@@ -213,20 +185,7 @@ export default function CategorySection({
           {
             title: "Image",
             render: (_, record) =>
-              record.image_url ? (
-                <img
-                  src={record.image_url}
-                  alt=""
-                  style={{
-                    width: 40,
-                    height: 40,
-                    objectFit: "cover",
-                    borderRadius: 6,
-                  }}
-                />
-              ) : (
-                "-"
-              ),
+              <CatalogImageThumb url={record.image_url} />,
           },         
           {
             title: "Actions",
@@ -244,19 +203,7 @@ export default function CategorySection({
                   onClick={() => {
                     setEditing(record);
                     form.setFieldsValue(record);
-                    setImageRemoved(false);
-                    if (record.image_url) {
-                      setFileList([
-                        {
-                          uid: "-1",
-                          name: "image",
-                          status: "done",
-                          url: record.image_url,
-                        },
-                      ]);
-                    } else {
-                      setFileList([]);
-                    }                    
+                    image.reset(record.image_url);
                     setOpen(true);
                   }}
                 />
@@ -336,38 +283,14 @@ export default function CategorySection({
                   <Input />
                 </Form.Item>
 
-                <Form.Item label="Image de la catégorie">
-                <Upload
-                  listType="picture-card"
-                  fileList={fileList}
-                  maxCount={1}
-                  onChange={({ fileList }) => {
-                    setFileList(fileList);
-
-                    // 👇 si l'utilisateur supprime l'image
-                    if (fileList.length === 0) {
-                      setImageRemoved(true);
-                    }
-                  }}
-                  customRequest={({ onSuccess }) =>
-                    setTimeout(() => onSuccess?.("ok"), 0)
-                  }
-                >
-                    {fileList.length < 1 && (
-                      <div>
-                        <PlusOutlined />
-                        <div style={{ marginTop: 8 }}>Uploader</div>
-                      </div>
-                    )}
-                  </Upload>
-                </Form.Item>
+                <CatalogImageField label="Image de la catégorie" image={image} />
 
                 <motion.div
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.1 }}
                 >
-                  <Button type="primary" htmlType="submit" block style={{ backgroundColor: orange, borderColor: orange, height: "48px" }}>
+                  <Button type="primary" htmlType="submit" block loading={saving} style={{ backgroundColor: orange, borderColor: orange, height: "48px" }}>
                     {editing ? "Mettre à jour" : "Enregistrer"}
                   </Button>
                 </motion.div>
@@ -401,7 +324,7 @@ export default function CategorySection({
               </p>
               <Space style={{ marginTop: 16, display: "flex", justifyContent: "start" }}>
                 <Button onClick={() => setOpenDelete(false)}>Annuler</Button>
-                <Button danger type="primary" onClick={confirmDelete}>
+                <Button danger type="primary" loading={deletingBusy} onClick={confirmDelete}>
                   Supprimer
                 </Button>
               </Space>

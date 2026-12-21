@@ -9,4 +9,5 @@ export type SubSubCategory = {
     products: Product[];
     order: number | null;
     subcategory_id: string;
+    image_url?: string | null;
   };

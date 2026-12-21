@@ -1,4 +1,4 @@
-import { message } from "antd";
+import { toast } from "sonner";
 
 export async function slugInsert(supabase: any, table: string, values: any) {
   const baseSlug = slugify(values.name_fr);
@@ -17,13 +17,20 @@ export async function slugInsert(supabase: any, table: string, values: any) {
   }
 
   const { error } = await supabase.from(table).insert([{ ...values, slug }]);
+  const label = LABELS[table] ?? { name: "Élément", added: "ajouté" };
   if (error) {
-    message.error(error.message);
+    toast.error(`${label.name} non ajouté${label.added.endsWith("e") ? "e" : ""}`, { description: error.message });
     return false;
   }
-  message.success(`${table} ajouté !`);
+  toast.success(`${label.name} ${label.added}`, { description: values.name_fr });
   return true;
 }
+
+const LABELS: Record<string, { name: string; added: string }> = {
+  categories: { name: "Catégorie", added: "ajoutée" },
+  subcategories: { name: "Sous-catégorie", added: "ajoutée" },
+  subsubcategories: { name: "Sous-sous-catégorie", added: "ajoutée" },
+};
 
 function slugify(text: string) {
   return text

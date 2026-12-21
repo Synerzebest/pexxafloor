@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "sonner";
 import { useMemo, useState } from "react";
 import {
   Card,
@@ -9,7 +10,6 @@ import {
   Form,
   Input,
   Select,
-  message,
   Space,
 } from "antd";
 import { EditOutlined, PlusOutlined, DeleteOutlined, HolderOutlined } from "@ant-design/icons";
@@ -25,6 +25,7 @@ import type { ColumnsType } from "antd/es/table";
 import CatalogSearch, { matchesCatalogSearch } from "./CatalogSearch";
 import CatalogOrderModal from "./CatalogOrderModal";
 import { sortByCatalogOrder } from "@/lib/catalog/order";
+import { CatalogImageField, CatalogImageThumb, useCatalogImage } from "./CatalogImageField";
 
 export default function SubSubcategorySection({
   categories,
@@ -48,6 +49,9 @@ export default function SubSubcategorySection({
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [orderOpen, setOrderOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [deletingBusy, setDeletingBusy] = useState(false);
+  const image = useCatalogImage(supabase, "subsubcategories");
 
   const [form] = Form.useForm<SubSubFormValues>();
 
@@ -75,10 +79,19 @@ export default function SubSubcategorySection({
   async function add(values: SubSubFormValues) {
     const { category_id, ...cleanValues } = values;
 
-    const ok = await slugInsert(supabase, "subsubcategories", cleanValues);
+    let imageUrl: string | null;
+    try {
+      imageUrl = await image.resolveUrl(null);
+    } catch (error: any) {
+      toast.error("Image non envoyée", { description: error.message });
+      return;
+    }
+
+    const ok = await slugInsert(supabase, "subsubcategories", { ...cleanValues, image_url: imageUrl });
 
     if (ok) {
       form.resetFields();
+      image.reset();
       setSelectedCategory(null);
       setOpen(false);
       fetchAll();
@@ -89,6 +102,14 @@ export default function SubSubcategorySection({
   async function update(values: SubSubFormValues) {
     if (!editing) return;
 
+    let imageUrl: string | null;
+    try {
+      imageUrl = await image.resolveUrl(editing.image_url ?? null);
+    } catch (error: any) {
+      toast.error("Image non envoyée", { description: error.message });
+      return;
+    }
+
     const { error } = await supabase
       .from("subsubcategories")
       .update({
@@ -96,15 +117,16 @@ export default function SubSubcategorySection({
         name_fr: values.name_fr,
         name_nl: values.name_nl,
         name_en: values.name_en,
+        image_url: imageUrl,
       })
       .eq("id", editing.id);
 
     if (error) {
-      message.error("Erreur lors de la mise à jour : " + error.message);
+      toast.error("Sous-sous-catégorie non mise à jour", { description: error.message });
       return;
     }
 
-    message.success("Sous-sous-catégorie mise à jour !");
+    toast.success("Sous-sous-catégorie mise à jour", { description: values.name_fr });
     setEditing(null);
     setOpen(false);
     form.resetFields();
@@ -112,25 +134,33 @@ export default function SubSubcategorySection({
   }
 
   async function handleSubmit(values: SubSubFormValues) {
-    if (editing) await update(values);
-    else await add(values);
+    setSaving(true);
+    try {
+      if (editing) await update(values);
+      else await add(values);
+    } catch (error: any) {
+      toast.error("Enregistrement impossible", { description: error?.message ?? String(error) });
+    } finally {
+      setSaving(false);
+    }
   }
 
   // SUPPRESSION
   async function confirmDelete() {
     if (!deleting) return;
-
+    setDeletingBusy(true);
     const { error } = await supabase
       .from("subsubcategories")
       .delete()
       .eq("id", deleting.id);
+    setDeletingBusy(false);
 
     if (error) {
-      message.error("Erreur lors de la suppression : " + error.message);
+      toast.error("Suppression impossible", { description: error.message.includes("foreign key") ? "Cette sous-sous-catégorie contient encore des éléments (sous-catégories ou produits). Déplacez-les ou supprimez-les d’abord." : error.message });
       return;
     }
 
-    message.success("Sous-sous-catégorie supprimée !");
+    toast.success("Sous-sous-catégorie supprimée", { description: deleting.name_fr });
     setDeleting(null);
     setOpenDelete(false);
     fetchAll();
@@ -153,6 +183,10 @@ export default function SubSubcategorySection({
     },
     { title: "NL", dataIndex: "name_nl" },
     { title: "EN", dataIndex: "name_en" },
+    {
+      title: "Image",
+      render: (_: unknown, record: SubSubCategory) => <CatalogImageThumb url={record.image_url} />,
+    },
     {
       title: "Actions",
       render: (_: unknown, record: SubSubCategory) => (
@@ -178,7 +212,8 @@ export default function SubSubcategorySection({
                 name_fr: record.name_fr,
                 name_nl: record.name_nl,
                 name_en: record.name_en,
-              });              
+              });
+              image.reset(record.image_url);
 
               setOpen(true);
             }}
@@ -221,6 +256,7 @@ export default function SubSubcategorySection({
             form.resetFields();
             setEditing(null);
             setSelectedCategory(null);
+            image.reset();
             setOpen(true);
           }}
           style={{
@@ -327,7 +363,9 @@ export default function SubSubcategorySection({
                   <Input />
                 </Form.Item>
 
-                <Button type="primary" htmlType="submit" block style={{ backgroundColor: orange, borderColor: orange, height: "48px" }}>
+                <CatalogImageField label="Image de la sous-sous-catégorie" image={image} />
+
+                <Button type="primary" htmlType="submit" block loading={saving} style={{ backgroundColor: orange, borderColor: orange, height: "48px" }}>
                   {editing ? "Mettre à jour" : "Enregistrer"}
                 </Button>
               </Form>
@@ -356,7 +394,7 @@ export default function SubSubcategorySection({
               </p>
               <Space style={{ marginTop: 16 }}>
                 <Button onClick={() => setOpenDelete(false)}>Annuler</Button>
-                <Button danger type="primary" onClick={confirmDelete}>
+                <Button danger type="primary" loading={deletingBusy} onClick={confirmDelete}>
                   Supprimer
                 </Button>
               </Space>

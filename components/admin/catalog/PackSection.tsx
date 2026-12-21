@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "sonner";
 import { useEffect, useMemo, useState } from "react";
 import {
   Button,
@@ -17,7 +18,6 @@ import {
   Table,
   Tag,
   Upload,
-  message,
 } from "antd";
 import {
   CalculatorOutlined,
@@ -276,7 +276,7 @@ export default function PackSection({
       .order("sort_order", { ascending: true });
 
     if (error) {
-      message.error("Erreur chargement packs : " + error.message);
+      toast.error("Erreur chargement packs : " + error.message);
       setLoading(false);
       return;
     }
@@ -390,7 +390,7 @@ export default function PackSection({
         }
       }
 
-      message.success(editingPack ? "Pack modifié" : "Pack ajouté");
+      toast.success(editingPack ? "Pack modifié" : "Pack ajouté");
       setPackModalOpen(false);
       setPackImageFiles([]);
       packForm.resetFields();
@@ -399,7 +399,7 @@ export default function PackSection({
       if (uploadedPath) {
         await supabase.storage.from("images-products").remove([uploadedPath]);
       }
-      message.error(
+      toast.error(
         "Erreur sauvegarde pack : " +
           (error instanceof Error ? error.message : "échec de l’enregistrement")
       );
@@ -447,7 +447,7 @@ export default function PackSection({
         ...compactConditions(values),
       };
     } catch {
-      message.error("Conditions JSON invalides");
+      toast.error("Conditions JSON invalides");
       return;
     }
 
@@ -476,11 +476,11 @@ export default function PackSection({
 
     if (!res.ok) {
       const data = await res.json().catch(() => null);
-      message.error("Erreur sauvegarde ligne : " + (data?.error || res.statusText));
+      toast.error("Erreur sauvegarde ligne : " + (data?.error || res.statusText));
       return;
     }
 
-    message.success(editingItem ? "Ligne modifiée" : "Ligne ajoutée");
+    toast.success(editingItem ? "Ligne modifiée" : "Ligne ajoutée");
     setItemModalOpen(false);
     itemForm.resetFields();
     await fetchPacks();
@@ -489,10 +489,10 @@ export default function PackSection({
   async function deletePack(pack: PackDefinition) {
     const { error } = await supabase.from("packs").delete().eq("id", pack.id);
     if (error) {
-      message.error("Erreur suppression pack : " + error.message);
+      toast.error("Erreur suppression pack : " + error.message);
       return;
     }
-    message.success("Pack supprimé");
+    toast.success("Pack supprimé");
     await fetchPacks();
   }
 
@@ -506,11 +506,11 @@ export default function PackSection({
 
       if (!res.ok) {
         const data = await res.json().catch(() => null);
-        message.error("Erreur suppression ligne : " + (data?.error || res.statusText));
+        toast.error("Erreur suppression ligne : " + (data?.error || res.statusText));
         return;
       }
 
-      message.success("Ligne supprimée");
+      toast.success("Ligne supprimée");
       setPacks((prev) =>
         prev.map((pack) => ({
           ...pack,
@@ -751,11 +751,11 @@ export default function PackSection({
               beforeUpload={(file) => {
                 const accepted = ["image/jpeg", "image/png", "image/webp", "image/avif"];
                 if (!accepted.includes(file.type)) {
-                  message.error("Format non accepté. Utilisez JPG, PNG, WebP ou AVIF.");
+                  toast.error("Format non accepté. Utilisez JPG, PNG, WebP ou AVIF.");
                   return Upload.LIST_IGNORE;
                 }
                 if (file.size > 5 * 1024 * 1024) {
-                  message.error("L’image ne peut pas dépasser 5 Mo.");
+                  toast.error("L’image ne peut pas dépasser 5 Mo.");
                   return Upload.LIST_IGNORE;
                 }
                 return false;
