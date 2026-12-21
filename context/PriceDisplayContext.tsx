@@ -16,10 +16,13 @@ const PriceDisplayContext = createContext<PriceDisplayContextType>({ showExclVat
 export function PriceDisplayProvider({ children }: { children: React.ReactNode }) {
   const { user, loading: loadingAuth } = useAuth();
   const [state, setState] = useState<PriceDisplayContextType>({ showExclVat: false, ready: false });
+  // Keyed on the user id: a session refresh (tab refocus) hands out a new `user` object for the
+  // same person and must not reset the PRO status (prices, PRO banner) to "unknown"
+  const userId = user?.id ?? null;
 
   useEffect(() => {
     if (loadingAuth) return;
-    if (!user) {
+    if (!userId) {
       setState({ showExclVat: false, ready: true });
       return;
     }
@@ -29,7 +32,7 @@ export function PriceDisplayProvider({ children }: { children: React.ReactNode }
     supabase
       .from("profiles")
       .select("is_pro")
-      .eq("id", user.id)
+      .eq("id", userId)
       .maybeSingle()
       .then(({ data, error }) => {
         if (!alive) return;
@@ -40,7 +43,7 @@ export function PriceDisplayProvider({ children }: { children: React.ReactNode }
     return () => {
       alive = false;
     };
-  }, [user, loadingAuth]);
+  }, [userId, loadingAuth]);
 
   return <PriceDisplayContext.Provider value={state}>{children}</PriceDisplayContext.Provider>;
 }

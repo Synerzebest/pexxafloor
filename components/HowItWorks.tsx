@@ -1,79 +1,63 @@
 "use client"
 
-import { Calculator, ArrowRight } from "lucide-react";
+import { ArrowRight, Calculator, PackageCheck, Ruler, Truck } from "lucide-react";
 import Link from 'next/link';
 import { useLocale, useTranslations } from "next-intl";
+import SectionHeading from "@/components/home/SectionHeading";
 
 export default function HowItWorksSection() {
   const locale = useLocale();
   const t = useTranslations('HowItWorks');
+  const th = useTranslations('Home.how');
 
   const steps = [
-    { number: "01", title: t('steps.first.title'), desc: t('steps.first.desc') },
-    { number: "02", title: t('steps.second.title'), desc: t('steps.second.desc') },
-    { number: "03", title: t('steps.third.title'), desc: t('steps.third.desc') },
+    { number: "01", icon: Ruler, title: t('steps.first.title'), desc: t('steps.first.desc') },
+    { number: "02", icon: PackageCheck, title: t('steps.second.title'), desc: t('steps.second.desc') },
+    { number: "03", icon: Truck, title: t('steps.third.title'), desc: t('steps.third.desc') },
   ];
 
   return (
-    <section className="relative overflow-hidden bg-white py-24">
-      <div className="absolute inset-0 flex justify-center">
-        <div className="w-[900px] h-[900px] bg-white blur-[120px] rounded-full" />
-      </div>
+    <section className="relative overflow-hidden bg-gradient-to-b from-orange-50/80 via-orange-50/40 to-white py-24">
+      {/* Soft decorative glows */}
+      <div className="pointer-events-none absolute -left-32 top-10 h-80 w-80 rounded-full bg-orange-200/30 blur-3xl" aria-hidden="true" />
+      <div className="pointer-events-none absolute -right-24 bottom-0 h-72 w-72 rounded-full bg-amber-200/30 blur-3xl" aria-hidden="true" />
 
-      <div className="relative z-10 container mx-auto px-6">
-        <div className="text-center max-w-2xl mx-auto mb-16">
-          <h2 className="text-4xl md:text-5xl font-extrabold text-gray-900 mb-4">
-            {t('title.line1')} <span className="bg-gradient-to-r from-orange-500 to-amber-400 bg-clip-text text-transparent">{t('title.line2')}</span>
-          </h2>
-
-          <p className="text-gray-500 text-lg">
-            {t('subtitle')}
-          </p>
-        </div>
-
-        <div className="grid md:grid-cols-3 gap-12 mb-20">
-          {steps.map((step, index) => (
-            <div key={step.number} className="relative group text-center">
-
-              {index < steps.length - 1 && (
-                <div className="hidden md:block absolute top-12 left-[60%] w-[80%] h-px bg-gradient-to-r from-orange-300/60 to-transparent" />
-              )}
-
-              <div
-                className="
-                  inline-flex items-center justify-center w-24 h-24 rounded-2xl
-                  bg-white border border-gray-200 
-                  shadow-[0_0_25px_rgba(255,149,68,0.25)]
-                  mb-6 transition-all duration-300
-                  group-hover:border-orange-400 
-                  group-hover:shadow-[0_0_35px_rgba(255,149,68,0.45)]
-                "
-              >
-                <span className="text-4xl font-bold text-gradient">{step.number}</span>
-              </div>
-
-              <h3 className="text-xl font-bold text-gray-900 mb-3">{step.title}</h3>
-              <p className="text-gray-600 max-w-xs mx-auto">{step.desc}</p>
-            </div>
-          ))}
-        </div>
-
-        <div className="text-center">
+      <div className="relative mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-[minmax(0,380px)_1fr] lg:items-center lg:gap-16">
+        <div>
+          <SectionHeading
+            eyebrow={th('eyebrow')}
+            title={`${t('title.line1')}${t('title.line2')}`}
+            subtitle={t('subtitle')}
+          />
           <Link
             href={`/${locale}/quote`}
-            className="
-              inline-flex items-center gap-2 px-8 py-4 rounded-xl
-              bg-gradient-to-r from-orange-500 to-orange-400
-              text-white font-semibold shadow-md
-              hover:shadow-lg hover:brightness-105
-              transition-all duration-300 group
-            "
+            className="group mt-8 inline-flex items-center gap-2 rounded-xl bg-gray-900 px-6 py-3.5 font-semibold text-white shadow-lg shadow-gray-900/10 transition hover:-translate-y-0.5 hover:bg-gray-800"
           >
-            <Calculator className="w-5 h-5" />
+            <Calculator className="h-5 w-5 text-orange-400" aria-hidden="true" />
             {t('cta')}
-            <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
+            <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" aria-hidden="true" />
           </Link>
         </div>
+
+        <ol className="relative grid gap-5 md:grid-cols-3">
+          {steps.map(({ number, icon: Icon, title, desc }) => (
+            <li
+              key={number}
+              className="group relative flex flex-col rounded-2xl border border-orange-100 bg-white/90 p-6 shadow-sm backdrop-blur transition duration-300 hover:-translate-y-1 hover:border-orange-200 hover:shadow-lg"
+            >
+              <div className="flex items-center justify-between">
+                <span className="grid h-12 w-12 place-items-center rounded-xl bg-gradient-to-br from-orange-500 to-orange-600 text-white shadow-md shadow-orange-500/30">
+                  <Icon className="h-6 w-6" aria-hidden="true" />
+                </span>
+                <span className="text-4xl font-black tracking-tight text-orange-100 transition group-hover:text-orange-200">
+                  {number}
+                </span>
+              </div>
+              <h3 className="mt-6 text-lg font-bold text-gray-900">{title}</h3>
+              <p className="mt-2 text-sm leading-6 text-gray-600">{desc}</p>
+            </li>
+          ))}
+        </ol>
       </div>
     </section>
   );

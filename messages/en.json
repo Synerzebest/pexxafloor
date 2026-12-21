@@ -1,10 +1,6 @@
 {
     "Navbar": {
-      "search": {
-        "placeholder": "Search for a product…",
-        "noResults": "No products found",
-        "clear": "Clear search"
-      },
+      "search": {"placeholder": "Search for a product…", "noResults": "No products found", "clear": "Clear search", "resultsTitle": "Products", "browseAll": "Browse the full catalogue", "navigateHint": "to navigate", "openHint": "to open", "reference": "Ref."},
       "home": "Home",
       "contact": "Contact",
       "quote_btn": "Get a Quote",
@@ -83,25 +79,135 @@
       "orderStatus": { "paid": "Pending validation", "preparing": "Preparing", "verification": "Under verification", "packed": "Packed", "ready": "Ready", "delivering": "Out for delivery", "delivered": "Delivered", "cancelled": "Cancelled" }
     },
     "FAQ": {
-      "title": { "first": "Frequently asked", "second": "questions" },
+      "title": {
+        "first": "Frequently asked",
+        "second": "questions"
+      },
       "items": {
-        "1": { "question": "Is underfloor heating compatible with my floor covering?", "answer": "Compatibility depends on the heating system, floor covering and its thermal resistance. Check the manufacturer’s requirements for tiles, parquet, vinyl or laminate, including temperature limits, before choosing your installation." },
-        "2": { "question": "Can I install underfloor heating myself?", "answer": "This depends on the system and your experience. Consult the technical instructions and have a qualified professional check the system sizing, connections and commissioning." },
-        "3": { "question": "What affects underfloor heating energy consumption?", "answer": "Consumption depends on factors such as insulation, heated floor area, target temperature, controls and the heat source. Power in W/m² is not the same as energy consumption in kWh. The configurator estimates the required materials, not the home’s energy consumption." }
-      }
+        "1": {
+          "question": "Is underfloor heating compatible with my floor covering?",
+          "answer": "Compatibility depends on the heating system, floor covering and its thermal resistance. Check the manufacturer’s requirements for tiles, parquet, vinyl or laminate, including temperature limits, before choosing your installation."
+        },
+        "2": {
+          "question": "Can I install underfloor heating myself?",
+          "answer": "This depends on the system and your experience. Consult the technical instructions and have a qualified professional check the system sizing, connections and commissioning."
+        },
+        "3": {
+          "question": "What affects underfloor heating energy consumption?",
+          "answer": "Consumption depends on factors such as insulation, heated floor area, target temperature, controls and the heat source. Power in W/m² is not the same as energy consumption in kWh. The configurator estimates the required materials, not the home’s energy consumption."
+        },
+        "4": {
+          "question": "What does a package contain?",
+          "answer": "A package includes all the material for your installation (pipes, fixings, insulation, manifold, accessories), in quantities calculated for your floor area. In the configurator you choose the pipe spacing, pipe type and insulation, and you can adjust quantities and add options."
+        },
+        "5": {
+          "question": "What is a layout plan?",
+          "answer": "The layout plan optimises the pipe routing in your room and makes installation easier. It comes free with some packages: after your order, an expert contacts you to confirm your project details (floor area, manifold, constraints)."
+        },
+        "6": {
+          "question": "How can I pay?",
+          "answer": "Payment is made online, securely through Stripe. The available payment methods (including bank card) are shown to you when you check out."
+        },
+        "7": {
+          "question": "Where do you deliver?",
+          "answer": "We deliver in Belgium, straight to the address of your choice, such as your job site. You enter this address when ordering; if you need to change it afterwards, contact us as soon as possible."
+        },
+        "8": {
+          "question": "How do I track my order?",
+          "answer": "You receive an email at each key step (validation, preparation, shipping, delivery). You can also check the status of your orders at any time in your profile, under “My orders”."
+        },
+        "9": {
+          "question": "Can I return a product?",
+          "answer": "As a consumer, you have 14 days from receipt to exercise your right of withdrawal. The direct cost of returning the goods is borne by you. All the terms are set out on the “Right of withdrawal” page."
+        },
+        "10": {
+          "question": "How do I become a PRO customer?",
+          "answer": "Installers and heating engineers can apply for a PRO account through our form. Once approved by our team, you get discounts per product category, prices shown excluding VAT and priority handling of your orders."
+        }
+      },
+      "eyebrow": "FAQ",
+      "subtitle": "Answers to the questions we are asked most often.",
+      "contactTitle": "Can’t find your answer?",
+      "contactText": "Our team will advise you on your project."
     },
     "ProLanding": {
       "badge": "Professional area",
-      "title": { "first": "Join our network of", "second": "professionals" },
+      "title": {
+        "first": "Join our network of",
+        "second": "professionals"
+      },
       "description": "Installers, plumbers and heating specialists: access preferential terms and grow your business with PexxaFloor Pro.",
       "benefitsTitle": "Your exclusive benefits",
       "benefits": {
-        "discounts": { "title": "Exclusive discounts", "description": "Benefit from attractive discounts across our catalogue, defined by product category." },
-        "delivery": { "title": "On-site delivery", "description": "Have your orders delivered directly to your job sites and simplify your logistics." },
-        "priority": { "title": "Priority processing", "description": "Your orders are processed first to provide the best possible delivery times." },
-        "support": { "title": "Dedicated support", "description": "A dedicated contact answers your technical and commercial questions." }
+        "discounts": {
+          "title": "Exclusive discounts",
+          "description": "Benefit from attractive discounts across our catalogue, defined by product category."
+        },
+        "delivery": {
+          "title": "On-site delivery",
+          "description": "Have your orders delivered directly to your job sites and simplify your logistics."
+        },
+        "priority": {
+          "title": "Priority processing",
+          "description": "Your orders are processed first to provide the best possible delivery times."
+        },
+        "support": {
+          "title": "Dedicated support",
+          "description": "A dedicated contact answers your technical and commercial questions."
+        }
       },
-      "cta": "Become a PRO"
+      "cta": "Become a PRO",
+      "heroNote": "Free application, approved by our team.",
+      "login": "I already have an account",
+      "benefitsEyebrow": "Benefits",
+      "benefitsSubtitle": "Terms and tools designed for heating professionals.",
+      "extraBenefits": {
+        "vat": {
+          "title": "Prices excluding VAT",
+          "description": "Once logged in, the whole catalogue and your baskets are shown excluding VAT."
+        },
+        "quotes": {
+          "title": "Saved quotes",
+          "description": "Find your package configurations by project reference in “My quotes”."
+        }
+      },
+      "quotes": {
+        "eyebrow": "Quote tool",
+        "title": "Quotes ready to send to your customers",
+        "subtitle": "Configure a package, save it under your project reference and generate two PDFs in one click.",
+        "points": [
+          "A quote for your customer, at consumer prices, with the discount you grant them",
+          "Your purchase prices never appear on the customer document",
+          "An internal quote with your PRO prices and estimated profit"
+        ]
+      },
+      "steps": {
+        "eyebrow": "How it works",
+        "title": "Your PRO account in three steps",
+        "items": [
+          {
+            "title": "Apply",
+            "description": "Fill in the form with your company details."
+          },
+          {
+            "title": "We check",
+            "description": "Our team reviews your application and details."
+          },
+          {
+            "title": "Order at PRO prices",
+            "description": "You receive an email as soon as your account is activated."
+          }
+        ]
+      },
+      "finalTitle": "Ready to join PexxaFloor Pro?",
+      "finalText": "Applying only takes a few minutes.",
+      "alreadyPro": {
+        "badge": "Your PRO account is active",
+        "title": "You are already a PRO customer",
+        "text": "Your PRO prices excluding VAT are shown across the whole site.",
+        "configure": "Configure a package",
+        "catalog": "View the catalogue"
+      }
     },
     "QuoteSave": {
       "share": "Share this quote",
@@ -119,8 +225,63 @@
       "messages": { "active": "Your professional account is active 🎉", "pending": "Your application is awaiting approval.", "rejected": "Your application was rejected." }
     },
     "QuoteShare": { "infoDate": "Date", "infoProject": "Project", "infoCustomer": "Customer", "title": "Share this quote", "description": "Choose who the quote is for.", "guestTitle": "Create an estimate", "guestDescription": "Generate a neutral quote to estimate the price of your pack.", "guestDocumentTitle": "Your pack estimate", "previewGuest": "Preview estimated quote", "preparing": "Preparing amounts…", "prepareError": "Unable to prepare the quote for sharing.", "previewError": "Unable to generate the PDF preview.", "customerDiscount": "Discount given to the customer", "product": "Product", "quantity": "Quantity", "totalExclVat": "Total excl. VAT", "totalInclVat": "Total incl. VAT", "estimatedProfit": "Estimated profit excl. VAT", "previewProTitle": "PRO quote preview", "previewCustomerTitle": "Customer quote preview", "previewGuestTitle": "Estimated quote preview", "previewDescription": "Review the document before downloading it.", "previewFrameTitle": "PDF quote preview", "back": "Back to selection", "download": "Download PDF", "share": "Share", "choiceQuestion": "Who is this quote for?", "customerCardTitle": "For your customer", "customerCardBadge": "Send to the customer", "customerCardText": "Retail prices, with the discount you give them. Your purchase prices are not shown.", "proCardTitle": "For you", "proCardBadge": "Internal use", "proCardText": "Your PRO purchase prices, for your records. Do not send it to your customer.", "previewAction": "See the preview", "customerDiscountScope": "PexxaFloor supplies only" },
+    "Home": {
+      "trust": {
+        "ariaLabel": "Our commitments",
+        "delivery": {
+          "title": "Delivery in Belgium",
+          "text": "Straight to your job site address"
+        },
+        "payment": {
+          "title": "Secure payment",
+          "text": "Transactions protected by Stripe"
+        },
+        "withdrawal": {
+          "title": "14 days to change your mind",
+          "text": "Right of withdrawal for consumers"
+        },
+        "support": {
+          "title": "Any questions?",
+          "text": "Call us on +32 494 042 932"
+        }
+      },
+      "packs": {
+        "eyebrow": "Our packages",
+        "title": "A complete package for every system",
+        "subtitle": "All the material, calculated for your floor area.",
+        "cta": "Configure this package",
+        "compare": "Compare and calculate my price"
+      },
+      "categories": {
+        "eyebrow": "Catalogue",
+        "title": "Explore our categories",
+        "subtitle": "Pipes, manifolds, insulation, tools: all the professional supplies for your installation.",
+        "all": "View the full catalogue"
+      },
+      "pro": {
+        "eyebrow": "Professional area",
+        "title": "Installer or heating engineer?",
+        "subtitle": "Open a PRO account and enjoy terms designed for your business.",
+        "benefits": [
+          "Discounts per product category",
+          "Prices shown excluding VAT",
+          "Delivery straight to your job site",
+          "Priority handling and dedicated support"
+        ],
+        "cta": "Apply now",
+        "more": "Discover the PRO offer"
+      },
+      "how": {
+        "eyebrow": "Quick and easy"
+      },
+      "bestSellers": {
+        "eyebrow": "Most ordered",
+        "title": "Our best sellers",
+        "subtitle": "The products our customers and installers order the most.",
+        "all": "View all products"
+      }
+    },
     "Hero": {
-      "badge": "Professional Floor Heating Solutions",
       "title": "Floor heating",
       "subtitle": "simple and tailor-made",
       "description": { "bold1": "Calculate", "text1": " your perfect floor heating pack in seconds, or ", "bold2": "explore ", "text2": "our complete range of professional underfloor heating supplies."},
@@ -226,7 +387,15 @@
       "terms": "Terms and conditions of sale",
       "cookies": "Cookie policy",
       "cookieSettings": "Manage cookies",
-      "withdrawal": "Withdrawal and returns"
+      "withdrawal": "Withdrawal and returns",
+      "navTitle": "Navigation",
+      "catalogTitle": "Catalogue",
+      "helpTitle": "Help & info",
+      "contactTitle": "Contact",
+      "faq": "Frequently asked questions",
+      "home": "Home",
+      "myOrders": "My orders",
+      "paymentTitle": "100% secure payment"
     },
     "CookieConsent": {
       "title": "Your privacy, made simple", "description": "We use technologies required for the website to work. With your permission, Google Maps can also help you enter your address.", "learnMore": "Learn more", "accept": "Accept all", "reject": "Reject all", "customize": "Customise", "settingsTitle": "Privacy preferences", "settingsDescription": "Choose optional services freely. Refusing does not prevent use of the store, basket or payment.", "necessaryTitle": "Strictly necessary", "necessaryDescription": "Secure login, basket, language and essential technical protection.", "alwaysActive": "Always active", "externalTitle": "External services", "externalDescription": "Allows Google Maps Places to suggest addresses. Technical data and entered searches may be sent to Google.", "save": "Save my choices", "close": "Close"
@@ -315,7 +484,7 @@
       "successBack": "Back to home",
       "title": "Become a trade customer",
       "subtitle": "Fill in this form to access trade pricing and dedicated benefits.",
-      "subtitle_advantage": {"first": "As a new Pro customer, Pexxafloor offers you", "price": "10.00€ ", "second": "of purchase credit on your first order !"},
+      "subtitle_advantage": {"first": "As a new Pro customer, Pexxafloor offers you ", "price": "10.00€ ", "second": "of purchase credit on your first order !"},
       "yourDetails": "Your details",
       "address": "Address",
       "firstName": "First name",
@@ -452,7 +621,14 @@
       "product": "Product",
       "remove": "Remove",
       "editPack": "Edit this pack",
-      "includedCount": "{count, plural, one {# product included} other {# products included}}"
+      "includedCount": "{count, plural, one {# product included} other {# products included}}",
+      "itemCount": "{count, plural, one {# item} other {# items}}",
+      "close": "Close the basket",
+      "decrease": "Decrease quantity",
+      "increase": "Increase quantity",
+      "continue": "Continue shopping",
+      "secure": "Secure payment via Stripe",
+      "pipe": "Pipe"
     },
     "UserButton": {
       "myOrders": "My orders",

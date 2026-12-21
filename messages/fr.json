@@ -1,10 +1,6 @@
 {
     "Navbar": {
-      "search": {
-        "placeholder": "Rechercher un produit…",
-        "noResults": "Aucun produit trouvé",
-        "clear": "Effacer la recherche"
-      },
+      "search": {"placeholder": "Rechercher un produit…", "noResults": "Aucun produit trouvé", "clear": "Effacer la recherche", "resultsTitle": "Produits", "browseAll": "Parcourir tout le catalogue", "navigateHint": "pour naviguer", "openHint": "pour ouvrir", "reference": "Réf."},
       "home": "Accueil",
       "contact": "Contact",
       "quote_btn": "Devis instantané",
@@ -83,25 +79,135 @@
       "orderStatus": { "paid": "En validation", "preparing": "En préparation", "verification": "En vérification", "packed": "Emballée", "ready": "Prête", "delivering": "En livraison", "delivered": "Livrée", "cancelled": "Annulée" }
     },
     "FAQ": {
-      "title": { "first": "Questions", "second": "Fréquentes" },
+      "title": {
+        "first": "Questions",
+        "second": "Fréquentes"
+      },
       "items": {
-        "1": { "question": "Le chauffage au sol est-il compatible avec mon revêtement ?", "answer": "La compatibilité dépend du système, du revêtement et de sa résistance thermique. Vérifiez les prescriptions du fabricant pour le carrelage, le parquet, le vinyle ou le stratifié, ainsi que les limites de température avant de choisir votre installation." },
-        "2": { "question": "Puis-je installer le chauffage au sol moi-même ?", "answer": "La pose dépend du système choisi et de votre expérience. Consultez les notices techniques et faites valider le dimensionnement, les raccordements et la mise en service par un professionnel qualifié." },
-        "3": { "question": "De quoi dépend la consommation du chauffage au sol ?", "answer": "La consommation dépend notamment de l’isolation du bâtiment, de la surface chauffée, de la température souhaitée, de la régulation et du générateur de chaleur. Une puissance en W/m² ne correspond pas à une consommation en kWh. Le configurateur estime le matériel nécessaire, pas la consommation énergétique du logement." }
-      }
+        "1": {
+          "question": "Le chauffage au sol est-il compatible avec mon revêtement ?",
+          "answer": "La compatibilité dépend du système, du revêtement et de sa résistance thermique. Vérifiez les prescriptions du fabricant pour le carrelage, le parquet, le vinyle ou le stratifié, ainsi que les limites de température avant de choisir votre installation."
+        },
+        "2": {
+          "question": "Puis-je installer le chauffage au sol moi-même ?",
+          "answer": "La pose dépend du système choisi et de votre expérience. Consultez les notices techniques et faites valider le dimensionnement, les raccordements et la mise en service par un professionnel qualifié."
+        },
+        "3": {
+          "question": "De quoi dépend la consommation du chauffage au sol ?",
+          "answer": "La consommation dépend notamment de l’isolation du bâtiment, de la surface chauffée, de la température souhaitée, de la régulation et du générateur de chaleur. Une puissance en W/m² ne correspond pas à une consommation en kWh. Le configurateur estime le matériel nécessaire, pas la consommation énergétique du logement."
+        },
+        "4": {
+          "question": "Que contient un pack ?",
+          "answer": "Un pack regroupe tout le matériel nécessaire à votre installation (tuyaux, fixations, isolation, collecteur, accessoires), en quantités calculées pour votre surface. Dans le configurateur, vous choisissez le pas de pose, le type de tuyau et l’isolation, et vous pouvez ajuster les quantités et ajouter des options."
+        },
+        "5": {
+          "question": "Qu’est-ce que le plan de calepinage ?",
+          "answer": "C’est le plan qui optimise le parcours des tuyaux dans votre pièce et facilite la pose. Il est offert avec certains packs : un expert vous contacte après la commande pour valider les informations de votre projet (surface, collecteur, contraintes)."
+        },
+        "6": {
+          "question": "Comment puis-je payer ?",
+          "answer": "Le paiement se fait en ligne, de manière sécurisée via Stripe. Les moyens de paiement disponibles (carte bancaire notamment) vous sont proposés au moment de régler votre commande."
+        },
+        "7": {
+          "question": "Où livrez-vous ?",
+          "answer": "Nous livrons en Belgique, directement à l’adresse de votre choix, par exemple celle de votre chantier. Vous indiquez cette adresse lors de la commande ; si vous devez la modifier ensuite, contactez-nous au plus vite."
+        },
+        "8": {
+          "question": "Comment suivre ma commande ?",
+          "answer": "Vous recevez un e-mail à chaque étape importante (validation, préparation, expédition, livraison). Vous pouvez aussi suivre l’état de vos commandes à tout moment dans votre profil, rubrique « Mes commandes »."
+        },
+        "9": {
+          "question": "Puis-je retourner un produit ?",
+          "answer": "En tant que particulier, vous disposez d’un délai de 14 jours à compter de la réception pour exercer votre droit de rétractation. Les frais directs de retour restent à votre charge. Toutes les modalités sont détaillées sur la page « Droit de rétractation »."
+        },
+        "10": {
+          "question": "Comment devenir client PRO ?",
+          "answer": "Installateurs et chauffagistes peuvent faire une demande de compte PRO via notre formulaire. Après validation par notre équipe, vous bénéficiez de remises par catégorie de produits, de prix affichés hors TVA et d’un traitement prioritaire de vos commandes."
+        }
+      },
+      "eyebrow": "FAQ",
+      "subtitle": "Les réponses aux questions que l’on nous pose le plus souvent.",
+      "contactTitle": "Vous ne trouvez pas votre réponse ?",
+      "contactText": "Notre équipe vous conseille sur votre projet."
     },
     "ProLanding": {
       "badge": "Espace Professionnel",
-      "title": { "first": "Rejoignez notre réseau de", "second": "professionnels" },
+      "title": {
+        "first": "Rejoignez notre réseau de",
+        "second": "professionnels"
+      },
       "description": "Installateurs, plombiers, chauffagistes : accédez à des conditions privilégiées et développez votre activité avec PexxaFloor Pro.",
       "benefitsTitle": "Vos avantages exclusifs",
       "benefits": {
-        "discounts": { "title": "Remises exclusives", "description": "Bénéficiez de remises avantageuses sur notre catalogue, définies par catégorie de produits." },
-        "delivery": { "title": "Livraison sur chantier", "description": "Faites livrer vos commandes directement sur vos chantiers pour simplifier votre logistique." },
-        "priority": { "title": "Priorité de traitement", "description": "Vos commandes sont traitées en priorité pour vous garantir les meilleurs délais." },
-        "support": { "title": "Support dédié", "description": "Un interlocuteur dédié répond à vos questions techniques et commerciales." }
+        "discounts": {
+          "title": "Remises exclusives",
+          "description": "Bénéficiez de remises avantageuses sur notre catalogue, définies par catégorie de produits."
+        },
+        "delivery": {
+          "title": "Livraison sur chantier",
+          "description": "Faites livrer vos commandes directement sur vos chantiers pour simplifier votre logistique."
+        },
+        "priority": {
+          "title": "Priorité de traitement",
+          "description": "Vos commandes sont traitées en priorité pour vous garantir les meilleurs délais."
+        },
+        "support": {
+          "title": "Support dédié",
+          "description": "Un interlocuteur dédié répond à vos questions techniques et commerciales."
+        }
       },
-      "cta": "Devenir PRO"
+      "cta": "Devenir PRO",
+      "heroNote": "Demande gratuite, validée par notre équipe.",
+      "login": "J’ai déjà un compte",
+      "benefitsEyebrow": "Avantages",
+      "benefitsSubtitle": "Des conditions et des outils pensés pour les professionnels du chauffage.",
+      "extraBenefits": {
+        "vat": {
+          "title": "Prix hors TVA",
+          "description": "Une fois connecté, tout le catalogue et vos paniers s’affichent en HTVA."
+        },
+        "quotes": {
+          "title": "Devis enregistrés",
+          "description": "Retrouvez vos configurations de packs par référence de projet dans « Mes devis »."
+        }
+      },
+      "quotes": {
+        "eyebrow": "Outil devis",
+        "title": "Des devis prêts à envoyer à vos clients",
+        "subtitle": "Configurez un pack, enregistrez-le sous la référence de votre projet et générez deux PDF en un clic.",
+        "points": [
+          "Un devis pour votre client, aux prix particuliers, avec la remise que vous lui accordez",
+          "Vos prix d’achat n’apparaissent jamais sur le document client",
+          "Un devis interne avec vos prix PRO et votre bénéfice estimé"
+        ]
+      },
+      "steps": {
+        "eyebrow": "Comment ça marche",
+        "title": "Votre compte PRO en trois étapes",
+        "items": [
+          {
+            "title": "Faites votre demande",
+            "description": "Remplissez le formulaire avec les informations de votre société."
+          },
+          {
+            "title": "Nous vérifions",
+            "description": "Notre équipe examine votre demande et vos informations."
+          },
+          {
+            "title": "Commandez aux prix PRO",
+            "description": "Vous recevez un e-mail dès l’activation de votre compte."
+          }
+        ]
+      },
+      "finalTitle": "Prêt à rejoindre PexxaFloor Pro ?",
+      "finalText": "La demande ne prend que quelques minutes.",
+      "alreadyPro": {
+        "badge": "Votre compte PRO est actif",
+        "title": "Vous êtes déjà client PRO",
+        "text": "Vos prix PRO hors TVA s’affichent sur tout le site.",
+        "configure": "Configurer un pack",
+        "catalog": "Voir le catalogue"
+      }
     },
     "QuoteSave": {
       "share": "Partager ce devis",
@@ -119,8 +225,63 @@
       "messages": { "active": "Votre compte professionnel est actif 🎉", "pending": "Votre demande est en attente de validation.", "rejected": "Votre demande a été refusée." }
     },
     "QuoteShare": { "infoDate": "Date", "infoProject": "Projet", "infoCustomer": "Client", "title": "Partager ce devis", "description": "Choisissez à qui s’adresse le devis.", "guestTitle": "Créer une estimation", "guestDescription": "Générez un devis neutre pour obtenir une estimation du prix de votre pack.", "guestDocumentTitle": "Estimation de votre pack", "previewGuest": "Aperçu du devis estimatif", "preparing": "Préparation des montants…", "prepareError": "Impossible de préparer le partage du devis.", "previewError": "Impossible de générer l’aperçu du PDF.", "customerDiscount": "Remise accordée au client", "product": "Produit", "quantity": "Quantité", "totalExclVat": "Total HTVA", "totalInclVat": "Total TVAC", "estimatedProfit": "Bénéfice estimé HTVA", "previewProTitle": "Aperçu du devis PRO", "previewCustomerTitle": "Aperçu du devis particulier", "previewGuestTitle": "Aperçu du devis estimatif", "previewDescription": "Vérifiez le document avant de le télécharger.", "previewFrameTitle": "Aperçu du devis PDF", "back": "Retour au choix", "download": "Télécharger le PDF", "share": "Partager", "choiceQuestion": "Pour qui est ce devis ?", "customerCardTitle": "Pour votre client", "customerCardBadge": "À envoyer au client", "customerCardText": "Prix particuliers, avec la remise que vous lui accordez. Vos prix d’achat n’apparaissent pas.", "proCardTitle": "Pour vous", "proCardBadge": "Usage interne", "proCardText": "Vos prix d’achat PRO, pour votre suivi. Ne l’envoyez pas à votre client.", "previewAction": "Voir l’aperçu", "customerDiscountScope": "Uniquement sur la fourniture PexxaFloor" },
+    "Home": {
+      "trust": {
+        "ariaLabel": "Nos engagements",
+        "delivery": {
+          "title": "Livraison en Belgique",
+          "text": "Directement à l’adresse de votre chantier"
+        },
+        "payment": {
+          "title": "Paiement sécurisé",
+          "text": "Transactions protégées via Stripe"
+        },
+        "withdrawal": {
+          "title": "14 jours pour changer d’avis",
+          "text": "Droit de rétractation pour les particuliers"
+        },
+        "support": {
+          "title": "Une question ?",
+          "text": "Appelez-nous au +32 494 042 932"
+        }
+      },
+      "packs": {
+        "eyebrow": "Nos packs",
+        "title": "Un pack complet pour chaque système",
+        "subtitle": "Tout le matériel, calculé pour votre surface.",
+        "cta": "Configurer ce pack",
+        "compare": "Comparer et calculer mon prix"
+      },
+      "categories": {
+        "eyebrow": "Catalogue",
+        "title": "Explorez nos catégories",
+        "subtitle": "Tuyaux, collecteurs, isolation, outillage : toutes les fournitures professionnelles pour votre installation.",
+        "all": "Voir tout le catalogue"
+      },
+      "pro": {
+        "eyebrow": "Espace professionnel",
+        "title": "Installateur ou chauffagiste ?",
+        "subtitle": "Ouvrez un compte PRO et profitez de conditions pensées pour votre activité.",
+        "benefits": [
+          "Remises par catégorie de produits",
+          "Prix affichés hors TVA",
+          "Livraison directement sur chantier",
+          "Traitement prioritaire et support dédié"
+        ],
+        "cta": "Faire une demande",
+        "more": "Découvrir l’offre PRO"
+      },
+      "how": {
+        "eyebrow": "Simple et rapide"
+      },
+      "bestSellers": {
+        "eyebrow": "Les plus commandés",
+        "title": "Nos best-sellers",
+        "subtitle": "Les produits que nos clients et installateurs commandent le plus.",
+        "all": "Voir tous les produits"
+      }
+    },
     "Hero": {
-      "badge": "Solutions professionnelles de chauffage au sol",
       "title": "Le chauffage au sol",
       "subtitle": "simple et sur-mesure",
       "description": { "bold1": "Calculez", "text1": " votre pack de chauffage au sol en quelques secondes ou ", "bold2": "explorez ", "text2": "notre gamme complète de fournitures professionnelles pour chauffage au sol."},
@@ -209,24 +370,32 @@
       }
     },
     "Footer": {
-        "tagline": "Votre solution chauffage au sol rapide et transparente.",
-        "products": "Tous les produits",
-        "quote": "Configurer un pack",
-        "pro": "Espace PRO",
-        "proMemberFallback": "Membre PRO",
-        "proMemberEyebrow": "Club PRO PexxaFloor",
-        "proMemberTitle": "{name}, vous êtes déjà membre du Club PRO",
-        "proMemberDescription": "Vos avantages professionnels sont actifs sur votre compte :",
-        "proBenefitPrices": "Tarifs et remises PRO personnalisés",
-        "proBenefitQuotes": "Création et sauvegarde de devis",
-        "proBenefitSupport": "Accompagnement professionnel dédié",
-        "rights": "Tous droits réservés.",
-        "legal": "Mentions légales",
-        "privacy": "Politique de confidentialité",
-        "terms": "Conditions générales de vente",
-        "cookies": "Politique des cookies",
-        "cookieSettings": "Gérer mes cookies",
-        "withdrawal": "Rétractation et retours"
+      "tagline": "Votre solution chauffage au sol rapide et transparente.",
+      "products": "Tous les produits",
+      "quote": "Configurer un pack",
+      "pro": "Espace PRO",
+      "proMemberFallback": "Membre PRO",
+      "proMemberEyebrow": "Club PRO PexxaFloor",
+      "proMemberTitle": "{name}, vous êtes déjà membre du Club PRO",
+      "proMemberDescription": "Vos avantages professionnels sont actifs sur votre compte :",
+      "proBenefitPrices": "Tarifs et remises PRO personnalisés",
+      "proBenefitQuotes": "Création et sauvegarde de devis",
+      "proBenefitSupport": "Accompagnement professionnel dédié",
+      "rights": "Tous droits réservés.",
+      "legal": "Mentions légales",
+      "privacy": "Politique de confidentialité",
+      "terms": "Conditions générales de vente",
+      "cookies": "Politique des cookies",
+      "cookieSettings": "Gérer mes cookies",
+      "withdrawal": "Rétractation et retours",
+      "navTitle": "Navigation",
+      "catalogTitle": "Catalogue",
+      "helpTitle": "Aide & infos",
+      "contactTitle": "Contact",
+      "faq": "Questions fréquentes",
+      "home": "Accueil",
+      "myOrders": "Mes commandes",
+      "paymentTitle": "Paiement 100 % sécurisé"
     },
     "CookieConsent": {
       "title": "Votre vie privée, simplement", "description": "Nous utilisons des technologies nécessaires au fonctionnement du site. Avec votre accord, Google Maps peut aussi faciliter la saisie de votre adresse.", "learnMore": "En savoir plus", "accept": "Tout accepter", "reject": "Tout refuser", "customize": "Personnaliser", "settingsTitle": "Préférences de confidentialité", "settingsDescription": "Choisissez librement les services facultatifs. Refuser n’empêche pas d’utiliser la boutique, le panier ou le paiement.", "necessaryTitle": "Fonctionnement nécessaire", "necessaryDescription": "Connexion sécurisée, panier, langue et protections techniques indispensables.", "alwaysActive": "Toujours actif", "externalTitle": "Services externes", "externalDescription": "Autorise Google Maps Places pour suggérer des adresses. Des données techniques et les recherches saisies peuvent être transmises à Google.", "save": "Enregistrer mes choix", "close": "Fermer"
@@ -452,7 +621,14 @@
       "product": "Produit",
       "remove": "Supprimer",
       "editPack": "Modifier ce pack",
-      "includedCount": "{count, plural, one {# produit inclus} other {# produits inclus}}"
+      "includedCount": "{count, plural, one {# produit inclus} other {# produits inclus}}",
+      "itemCount": "{count, plural, one {# article} other {# articles}}",
+      "close": "Fermer le panier",
+      "decrease": "Diminuer la quantité",
+      "increase": "Augmenter la quantité",
+      "continue": "Continuer mes achats",
+      "secure": "Paiement sécurisé via Stripe",
+      "pipe": "Tuyau"
     },
     "UserButton": {
       "myOrders": "Mes commandes",

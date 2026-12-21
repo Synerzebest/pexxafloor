@@ -1,5 +1,8 @@
 import JsonLd from "@/components/seo/JsonLd";
 import HomePackLinks from "@/components/seo/HomePackLinks";
+import HomeTrustStrip from "@/components/home/HomeTrustStrip";
+import HomeCategories from "@/components/home/HomeCategories";
+import HomeProBanner from "@/components/home/HomeProBanner";
 import { SITE_URL } from "@/lib/seo/metadata";
 import { staticMetadata } from "@/lib/seo/metadata";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
@@ -22,9 +25,12 @@ export default function HomePage() {
       <Navbar />
       <ProBadge />
       <Hero />
-      <HowItWorks />
+      <HomeTrustStrip />
       <HomePackLinks />
+      <HowItWorks />
+      <HomeCategories />
       <BestSellerSection />
+      <HomeProBanner />
       <FAQSection />
       <Footer />
     </>

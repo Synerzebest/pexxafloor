@@ -14,7 +14,9 @@ export default function Hero() {
     <section
       className="
         relative w-full mt-[var(--navbar-height,4.5rem)]
-        h-[82vh] md:h-[82vh] 
+        min-h-[480px]
+        h-[calc(100svh-var(--navbar-height,4.5rem)-7rem)]
+        lg:h-[calc(100svh-var(--navbar-height,4.5rem)-4.5rem)]
         flex items-center justify-start 
         overflow-hidden
         px-4 sm:px-6
@@ -28,13 +30,14 @@ export default function Hero() {
         sizes="100vw"
         fill
         priority
-        className="object-cover opacity-40"
+        className="object-cover object-[center_70%]"
       />
 
-      {/* Overlay gradient */}
-      <div className="absolute inset-0 bg-gradient-to-r from-white/90 via-white/40 to-white/40"></div>
+      {/* Veil only behind the text: the photo stays vivid on the right (desktop) and at the bottom (mobile) */}
+      <div className="absolute inset-0 bg-gradient-to-b from-white/90 via-white/75 to-white/20 md:bg-gradient-to-r md:from-white/95 md:via-white/70 md:to-transparent" />
+      <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/20 to-transparent" aria-hidden="true" />
 
-      {/* Content */}
+      {/* Content — the hero leaves room for the reassurance strip at the bottom of the first screen */}
       <div
         className="
           relative z-10 
@@ -153,33 +156,6 @@ export default function Hero() {
             </Link>
           </motion.div>
         </div>
-        {/* Badge */}
-        <motion.div
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.4 }}
-          className="
-            inline-flex items-center gap-2 
-            rounded-full border border-orange-200 bg-orange-50 
-            px-3 py-2 text-xs font-medium text-orange-700 shadow-sm
-            mx-auto md:mx-0 mt-5
-          "
-        >
-          {/* Animated Dot */}
-          <motion.div
-            className="w-2 h-2 rounded-full"
-            animate={{
-              backgroundColor: ["#fdba74", "#f97316", "#ea580c", "#f97316", "#fdba74"],
-            }}
-            transition={{
-              duration: 2.5,
-              repeat: Infinity,
-              ease: "easeInOut",
-            }}
-          />
-
-          <span className="text-orange-600">{t("badge")}</span>
-        </motion.div>
       </div>
     </section>
   );
