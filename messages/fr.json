@@ -449,34 +449,51 @@
         "emailInvalid": "Adresse e-mail invalide.",
         "passwordHint": "8 caractères minimum"
       },
-        "title": "Créer un compte", 
-        "subtitle": "Rejoignez PexxaFloor et profitez d’un confort optimal",
-        "email": "Email",
-        "name":"Nom complet",
-        "password": "Mot de passe",
-        "or": "Ou",
-        "cta": "Créer mon compte", 
-        "google": "S'inscrire avec Google",
-        "alreadyAccount": "Déjà un compte ?",
-        "login": "Se connecter",
-        "confirmation": {
-          "title": "Vérifiez votre boîte mail",
-          "description": "Votre compte a bien été créé. Nous avons envoyé un e-mail de confirmation à l’adresse suivante :",
-          "instructions": "Cliquez sur le lien contenu dans l’e-mail avant d’essayer de vous connecter. Pensez à vérifier votre dossier de courriers indésirables.",
-          "login": "Aller à la connexion"
-        },
-        "errors": { 
-          "required": "Email et mot de passe sont requis.", 
-          "tooShort": "Min. 8 caractères.", 
-          "name_missing": "Nom requis",
-          "emailAlreadyUsed": "Un compte utilise déjà cette adresse e-mail. Essayez de vous connecter ou utilisez « Mot de passe oublié ».",
-          "weakPassword": "Ce mot de passe ne respecte pas les exigences de sécurité.",
-          "emailRateLimit": "Trop d’e-mails ont été envoyés récemment. Patientez quelques minutes avant de réessayer.",
-          "requestRateLimit": "Trop de tentatives ont été effectuées. Patientez quelques minutes avant de réessayer.",
-          "emailNotAuthorized": "L’envoi d’e-mails à cette adresse n’est pas autorisé par la configuration actuelle. Un SMTP personnalisé doit être configuré dans Supabase.",
-          "signupDisabled": "La création de comptes par e-mail est actuellement désactivée.",
-          "generic": "Impossible de créer le compte pour le moment. Veuillez réessayer."
-        }
+      "title": "Créer un compte",
+      "subtitle": "Rejoignez PexxaFloor et profitez d’un confort optimal",
+      "email": "Email",
+      "name": "Nom complet",
+      "password": "Mot de passe",
+      "or": "Ou",
+      "cta": "Créer mon compte",
+      "google": "S'inscrire avec Google",
+      "alreadyAccount": "Déjà un compte ?",
+      "login": "Se connecter",
+      "confirmation": {
+        "title": "Vérifiez votre boîte mail",
+        "description": "Votre compte a bien été créé. Nous avons envoyé un e-mail de confirmation à l’adresse suivante :",
+        "instructions": "Cliquez sur le lien contenu dans l’e-mail avant d’essayer de vous connecter. Pensez à vérifier votre dossier de courriers indésirables.",
+        "login": "Aller à la connexion"
+      },
+      "errors": {
+        "required": "Email et mot de passe sont requis.",
+        "tooShort": "Min. 8 caractères.",
+        "name_missing": "Nom requis",
+        "emailAlreadyUsed": "Un compte utilise déjà cette adresse e-mail. Essayez de vous connecter ou utilisez « Mot de passe oublié ».",
+        "weakPassword": "Ce mot de passe ne respecte pas les exigences de sécurité.",
+        "emailRateLimit": "Trop d’e-mails ont été envoyés récemment. Patientez quelques minutes avant de réessayer.",
+        "requestRateLimit": "Trop de tentatives ont été effectuées. Patientez quelques minutes avant de réessayer.",
+        "emailNotAuthorized": "L’envoi d’e-mails à cette adresse n’est pas autorisé par la configuration actuelle. Un SMTP personnalisé doit être configuré dans Supabase.",
+        "signupDisabled": "La création de comptes par e-mail est actuellement désactivée.",
+        "generic": "Impossible de créer le compte pour le moment. Veuillez réessayer.",
+        "pro_full_name": "Pour une demande PRO, indiquez votre prénom et votre nom.",
+        "pro_required": "Complétez tous les champs obligatoires de la demande PRO.",
+        "pro_terms": "Acceptez les conditions pour envoyer votre demande PRO."
+      },
+      "pro": {
+        "toggleTitle": "Je suis professionnel",
+        "toggleText": "Installateur, chauffagiste… Demandez votre compte PRO en même temps.",
+        "sectionTitle": "Votre demande PRO",
+        "nameHint": "Indiquez votre prénom et votre nom.",
+        "googleHint": "Pour envoyer une demande PRO, créez votre compte avec votre e-mail.",
+        "cta": "Créer mon compte et envoyer ma demande PRO",
+        "sent": "Votre demande PRO a bien été transmise. Nous vérifions vos informations et vous recevrez un e-mail dès l’activation de votre compte PRO.",
+        "failed": "Votre compte est créé, mais la demande PRO n’a pas pu être envoyée. Vous pourrez la soumettre depuis votre profil une fois connecté."
+      },
+      "loading": {
+        "account": "Création de votre compte…",
+        "pro": "Envoi de votre demande PRO…"
+      }
     },
     "ProSignup": {
         "successTitle": "Demande envoyée",
@@ -783,5 +800,48 @@
         "Suivi de vos commandes et devis en un endroit",
         "Paiement sécurisé et livraison en Belgique"
       ]
+    },
+  "ProfilePage": {
+    "eyebrow": "Mon espace",
+    "greeting": "Bonjour {name}",
+    "memberSince": "Client depuis {date}",
+    "proBadge": "Compte PRO",
+    "shortcuts": {
+      "title": "Raccourcis",
+      "orders": "Mes commandes",
+      "quotes": "Mes devis",
+      "newQuote": "Calculer un pack",
+      "cart": "Mon panier",
+      "shop": "Parcourir le catalogue"
+    },
+    "pro": {
+      "ctaTitle": "Vous êtes professionnel ?",
+      "ctaDesc": "Installateurs, chauffagistes, entrepreneurs : profitez de prix HTVA, de remises dédiées et d’un crédit de bienvenue.",
+      "ctaButton": "Devenir PRO",
+      "applicationTitle": "Demande PRO",
+      "submittedOn": "Demande envoyée le {date}",
+      "details": "Voir les détails de la demande",
+      "vat": "N° TVA",
+      "activeTitle": "Compte PRO actif",
+      "activeDesc": "Vos prix sont affichés hors TVA et vos avantages professionnels s’appliquent automatiquement.",
+      "credit": "Crédit disponible",
+      "creditHint": "Déduit automatiquement de vos prochaines commandes.",
+      "hints": {
+        "pending": "Votre demande a bien été reçue. Notre équipe la vérifie et vous répond rapidement par e-mail.",
+        "inReview": "Votre demande est en cours d’examen par notre équipe. Vous serez averti par e-mail dès qu’elle sera validée.",
+        "verified": "Votre compte professionnel est actif.",
+        "rejected": "Votre demande n’a pas pu être acceptée. Contactez-nous si vous pensez qu’il s’agit d’une erreur.",
+        "suspended": "Votre accès professionnel est temporairement suspendu. Contactez-nous pour en savoir plus.",
+        "revision": "Des informations sont à compléter ou à corriger. Notre équipe vous a contacté par e-mail."
+      }
+    },
+    "addresses": {
+      "title": "Adresses de livraison",
+      "empty": "Aucune adresse enregistrée. Cochez « enregistrer l’adresse » lors d’une commande pour la retrouver ici.",
+      "delete": "Supprimer l’adresse",
+      "confirm": "Confirmer",
+      "deleted": "Adresse supprimée",
+      "deleteError": "Impossible de supprimer l’adresse. Réessayez."
     }
+  }
 }

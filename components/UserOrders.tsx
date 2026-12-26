@@ -182,6 +182,11 @@ export default function UserOrders() {
           <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-gray-500">
             {tc("noOrdersDescription")}
           </p>
+          <Link href={`/${locale}`} className="group mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-gray-950 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-orange-600">
+            <Home className="h-4 w-4" />
+            {tc("backHome")}
+            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+          </Link>
         </div>
       ) : (
         <div className="space-y-4">
@@ -289,13 +294,6 @@ export default function UserOrders() {
         </div>
       )}
 
-      <div className="mt-10 flex justify-center">
-        <Link href={`/${locale}`} className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-gray-950 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-orange-600">
-          <Home className="h-4 w-4" />
-          {tc("backHome")}
-          <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-        </Link>
-      </div>
     </section>
   );
 }

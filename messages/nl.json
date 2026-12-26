@@ -449,34 +449,51 @@
         "emailInvalid": "Ongeldig e-mailadres.",
         "passwordHint": "Minimaal 8 tekens"
       },
-        "title": "Maak een account aan", 
-        "subtitle": "Sluit u aan bij PexxaFloor en geniet van optimaal comfort",
-        "email": "Email",
-        "name": "Volledige naam",
-        "password": "Wachtwoord",
-        "cta": "Mijn account aanmaken", 
-        "google": "Signup met Google",
-        "or": "Of",
-        "alreadyAccount": "Al lid ?",
-        "login": "Login",
-        "confirmation": {
-          "title": "Controleer uw mailbox",
-          "description": "Uw account is aangemaakt. We hebben een bevestigingsmail gestuurd naar:",
-          "instructions": "Klik op de link in de e-mail voordat u probeert in te loggen. Controleer ook uw map met ongewenste e-mail.",
-          "login": "Naar inloggen"
-        },
-        "errors": { 
-          "required": "E-mailadres en wachtwoord zijn vereist.", 
-          "tooShort": "Min. 8 tekens.", 
-          "name_missing": "Naam is vereist",
-          "emailAlreadyUsed": "Er bestaat al een account met dit e-mailadres. Probeer in te loggen of gebruik « Wachtwoord vergeten ».",
-          "weakPassword": "Dit wachtwoord voldoet niet aan de beveiligingsvereisten.",
-          "emailRateLimit": "Er zijn onlangs te veel e-mails verzonden. Wacht enkele minuten en probeer opnieuw.",
-          "requestRateLimit": "Er zijn te veel pogingen gedaan. Wacht enkele minuten en probeer opnieuw.",
-          "emailNotAuthorized": "Het verzenden van e-mails naar dit adres is niet toegestaan door de huidige configuratie. Configureer een aangepaste SMTP-server in Supabase.",
-          "signupDisabled": "Registratie met e-mail is momenteel uitgeschakeld.",
-          "generic": "Het account kan momenteel niet worden aangemaakt. Probeer het opnieuw."
-        }
+      "title": "Maak een account aan",
+      "subtitle": "Sluit u aan bij PexxaFloor en geniet van optimaal comfort",
+      "email": "Email",
+      "name": "Volledige naam",
+      "password": "Wachtwoord",
+      "cta": "Mijn account aanmaken",
+      "google": "Signup met Google",
+      "or": "Of",
+      "alreadyAccount": "Al lid ?",
+      "login": "Login",
+      "confirmation": {
+        "title": "Controleer uw mailbox",
+        "description": "Uw account is aangemaakt. We hebben een bevestigingsmail gestuurd naar:",
+        "instructions": "Klik op de link in de e-mail voordat u probeert in te loggen. Controleer ook uw map met ongewenste e-mail.",
+        "login": "Naar inloggen"
+      },
+      "errors": {
+        "required": "E-mailadres en wachtwoord zijn vereist.",
+        "tooShort": "Min. 8 tekens.",
+        "name_missing": "Naam is vereist",
+        "emailAlreadyUsed": "Er bestaat al een account met dit e-mailadres. Probeer in te loggen of gebruik « Wachtwoord vergeten ».",
+        "weakPassword": "Dit wachtwoord voldoet niet aan de beveiligingsvereisten.",
+        "emailRateLimit": "Er zijn onlangs te veel e-mails verzonden. Wacht enkele minuten en probeer opnieuw.",
+        "requestRateLimit": "Er zijn te veel pogingen gedaan. Wacht enkele minuten en probeer opnieuw.",
+        "emailNotAuthorized": "Het verzenden van e-mails naar dit adres is niet toegestaan door de huidige configuratie. Configureer een aangepaste SMTP-server in Supabase.",
+        "signupDisabled": "Registratie met e-mail is momenteel uitgeschakeld.",
+        "generic": "Het account kan momenteel niet worden aangemaakt. Probeer het opnieuw.",
+        "pro_full_name": "Vul voor een PRO-aanvraag uw voornaam en naam in.",
+        "pro_required": "Vul alle verplichte velden van de PRO-aanvraag in.",
+        "pro_terms": "Aanvaard de voorwaarden om uw PRO-aanvraag te versturen."
+      },
+      "pro": {
+        "toggleTitle": "Ik ben professional",
+        "toggleText": "Installateur, verwarmingstechnicus… Vraag meteen uw PRO-account aan.",
+        "sectionTitle": "Uw PRO-aanvraag",
+        "nameHint": "Vul uw voornaam en naam in.",
+        "googleHint": "Maak uw account aan met uw e-mailadres om een PRO-aanvraag te versturen.",
+        "cta": "Account aanmaken en PRO-aanvraag versturen",
+        "sent": "Uw PRO-aanvraag is goed ontvangen. Wij controleren uw gegevens en u ontvangt een e-mail zodra uw PRO-account geactiveerd is.",
+        "failed": "Uw account is aangemaakt, maar de PRO-aanvraag kon niet verzonden worden. U kunt ze indienen vanuit uw profiel zodra u aangemeld bent."
+      },
+      "loading": {
+        "account": "Uw account wordt aangemaakt…",
+        "pro": "Uw PRO-aanvraag wordt verzonden…"
+      }
     },
     "ProSignup": {
       "successTitle": "Aanvraag verzonden",
@@ -783,5 +800,48 @@
         "Volg uw bestellingen en offertes op één plek",
         "Veilige betaling en levering in België"
       ]
+    },
+  "ProfilePage": {
+    "eyebrow": "Mijn account",
+    "greeting": "Hallo {name}",
+    "memberSince": "Klant sinds {date}",
+    "proBadge": "PRO-account",
+    "shortcuts": {
+      "title": "Snelkoppelingen",
+      "orders": "Mijn bestellingen",
+      "quotes": "Mijn offertes",
+      "newQuote": "Een pakket berekenen",
+      "cart": "Mijn winkelwagen",
+      "shop": "Catalogus bekijken"
+    },
+    "pro": {
+      "ctaTitle": "Bent u een professional?",
+      "ctaDesc": "Installateurs, verwarmingstechnici, aannemers: geniet van prijzen excl. btw, exclusieve kortingen en een welkomstkrediet.",
+      "ctaButton": "PRO worden",
+      "applicationTitle": "PRO-aanvraag",
+      "submittedOn": "Aanvraag verzonden op {date}",
+      "details": "Details van de aanvraag bekijken",
+      "vat": "Btw-nr.",
+      "activeTitle": "PRO-account actief",
+      "activeDesc": "Uw prijzen worden excl. btw getoond en uw professionele voordelen worden automatisch toegepast.",
+      "credit": "Beschikbaar krediet",
+      "creditHint": "Automatisch afgetrokken van uw volgende bestellingen.",
+      "hints": {
+        "pending": "Uw aanvraag is goed ontvangen. Ons team controleert ze en antwoordt u snel per e-mail.",
+        "inReview": "Uw aanvraag wordt door ons team bekeken. U ontvangt een e-mail zodra ze is goedgekeurd.",
+        "verified": "Uw professionele account is actief.",
+        "rejected": "Uw aanvraag kon niet worden aanvaard. Neem contact met ons op als u denkt dat dit een vergissing is.",
+        "suspended": "Uw professionele toegang is tijdelijk opgeschort. Neem contact met ons op voor meer informatie.",
+        "revision": "Er moeten gegevens worden aangevuld of gecorrigeerd. Ons team heeft u per e-mail gecontacteerd."
+      }
+    },
+    "addresses": {
+      "title": "Leveringsadressen",
+      "empty": "Geen opgeslagen adressen. Vink „adres opslaan” aan bij een bestelling om het hier terug te vinden.",
+      "delete": "Adres verwijderen",
+      "confirm": "Bevestigen",
+      "deleted": "Adres verwijderd",
+      "deleteError": "Kan het adres niet verwijderen. Probeer opnieuw."
     }
+  }
 }

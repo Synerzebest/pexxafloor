@@ -449,12 +449,12 @@
         "emailInvalid": "Invalid email address.",
         "passwordHint": "At least 8 characters"
       },
-      "title": "Signup", 
+      "title": "Signup",
       "subtitle": "Join PexxaFloor and enjoy optimal comfort",
       "email": "Email",
-      "name":"Full name",
+      "name": "Full name",
       "password": "Password",
-      "cta": "Create my account", 
+      "cta": "Create my account",
       "google": "Signup with Google",
       "or": "Or",
       "alreadyAccount": "Already an account ?",
@@ -465,9 +465,9 @@
         "instructions": "Click the link in the email before trying to sign in. Remember to check your spam or junk folder.",
         "login": "Go to sign in"
       },
-      "errors": { 
-        "required": "Email and password are required.", 
-        "tooShort": "At least 8 caracters.", 
+      "errors": {
+        "required": "Email and password are required.",
+        "tooShort": "At least 8 caracters.",
         "name_missing": "Name is required",
         "emailAlreadyUsed": "An account already uses this email address. Try signing in or use “Forgot your password?”.",
         "weakPassword": "This password does not meet the security requirements.",
@@ -475,7 +475,24 @@
         "requestRateLimit": "Too many attempts were made. Wait a few minutes before trying again.",
         "emailNotAuthorized": "Sending emails to this address is not allowed by the current configuration. Configure custom SMTP in Supabase.",
         "signupDisabled": "Email registration is currently disabled.",
-        "generic": "Unable to create the account right now. Please try again."
+        "generic": "Unable to create the account right now. Please try again.",
+        "pro_full_name": "For a PRO application, enter your first and last name.",
+        "pro_required": "Fill in all required fields of the PRO application.",
+        "pro_terms": "Accept the terms to send your PRO application."
+      },
+      "pro": {
+        "toggleTitle": "I am a professional",
+        "toggleText": "Installer, heating engineer… Apply for your PRO account at the same time.",
+        "sectionTitle": "Your PRO application",
+        "nameHint": "Enter your first and last name.",
+        "googleHint": "To send a PRO application, create your account with your email address.",
+        "cta": "Create my account and send my PRO application",
+        "sent": "Your PRO application has been received. We are checking your details and you will receive an email as soon as your PRO account is activated.",
+        "failed": "Your account has been created, but the PRO application could not be sent. You can submit it from your profile once logged in."
+      },
+      "loading": {
+        "account": "Creating your account…",
+        "pro": "Sending your PRO application…"
       }
     },
     "ProSignup": {
@@ -783,5 +800,48 @@
         "Track your orders and quotes in one place",
         "Secure payment and delivery in Belgium"
       ]
+    },
+  "ProfilePage": {
+    "eyebrow": "My account",
+    "greeting": "Hello {name}",
+    "memberSince": "Customer since {date}",
+    "proBadge": "PRO account",
+    "shortcuts": {
+      "title": "Shortcuts",
+      "orders": "My orders",
+      "quotes": "My quotes",
+      "newQuote": "Price a pack",
+      "cart": "My cart",
+      "shop": "Browse the catalogue"
+    },
+    "pro": {
+      "ctaTitle": "Are you a professional?",
+      "ctaDesc": "Installers, heating engineers, contractors: get prices excl. VAT, dedicated discounts and a welcome credit.",
+      "ctaButton": "Become PRO",
+      "applicationTitle": "PRO application",
+      "submittedOn": "Application sent on {date}",
+      "details": "View application details",
+      "vat": "VAT no.",
+      "activeTitle": "PRO account active",
+      "activeDesc": "Your prices are shown excl. VAT and your professional benefits apply automatically.",
+      "credit": "Available credit",
+      "creditHint": "Automatically deducted from your next orders.",
+      "hints": {
+        "pending": "We have received your application. Our team is reviewing it and will reply by email shortly.",
+        "inReview": "Our team is reviewing your application. You will get an email as soon as it is approved.",
+        "verified": "Your professional account is active.",
+        "rejected": "Your application could not be accepted. Contact us if you think this is a mistake.",
+        "suspended": "Your professional access is temporarily suspended. Contact us to find out more.",
+        "revision": "Some information needs to be completed or corrected. Our team has contacted you by email."
+      }
+    },
+    "addresses": {
+      "title": "Delivery addresses",
+      "empty": "No saved addresses. Tick “save this address” when ordering to find it here.",
+      "delete": "Delete address",
+      "confirm": "Confirm",
+      "deleted": "Address deleted",
+      "deleteError": "Could not delete the address. Please try again."
     }
+  }
 }

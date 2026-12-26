@@ -32,6 +32,14 @@ export default function LoginForm({
   const [err, setErr] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
+  // onSubmit rather than <form action>: with React 19, state set inside a form action is only
+  // rendered when the action ends, so the loading spinner would never be visible
+  function onSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (loading) return;
+    void handleSubmit(new FormData(event.currentTarget));
+  }
+
   async function handleSubmit(formData: FormData) {
     setLoading(true);
     setErr(null);
@@ -99,7 +107,7 @@ export default function LoginForm({
 
       <AuthDivider label={t("or")} />
 
-      <form action={handleSubmit} className="space-y-5">
+      <form onSubmit={onSubmit} className="space-y-5">
         {/* Hidden fields for server action */}
         <input type="hidden" name="email" value={email} />
         <input type="hidden" name="password" value={pwd} />
