@@ -684,10 +684,32 @@
       "title": "Remises PRO personnalisées", "description": "Attribuez des remises spécifiques par catégorie, sous-catégorie ou sous-sous-catégorie. La règle la plus précise remplace la règle héritée.", "searchPlaceholder": "Rechercher par nom, société ou e-mail…", "loading": "Chargement…", "noUsers": "Aucun client PRO trouvé.", "selectUser": "Sélectionnez un client PRO pour configurer ses remises.", "customCount": "{count, plural, one {# remise personnalisée} other {# remises personnalisées}}", "loadError": "Impossible de charger les remises PRO.", "saveError": "Impossible d’enregistrer les remises.", "saved": "Remises personnalisées enregistrées.", "invalidDiscount": "Chaque remise doit être comprise entre 0 et 100 %.", "save": "Enregistrer les remises", "saving": "Enregistrement…", "generalTitle": "Remises générales par catégorie", "generalDescription": "Ces remises servent de base à tous les clients PRO et peuvent être remplacées par une règle personnalisée.", "saveGeneral": "Enregistrer les remises générales", "generalSaved": "Remises générales enregistrées.", "generalSaveError": "Impossible d’enregistrer les remises générales.", "ruleHelp": "Laissez un champ vide pour hériter de la remise du niveau supérieur. Toute valeur renseignée, y compris 0 %, remplace la remise héritée sans s’y additionner.", "generalDiscount": "Remise générale : {discount} %", "inheritedPlaceholder": "Héritée : {discount} %", "customDiscountLabel": "Remise personnalisée", "inheritsDiscount": "hérite de {discount} %", "categoryLevel": "Catégorie", "subcategoryLevel": "Sous-catégorie", "subsubcategoryLevel": "Sous-sous-catégorie", "noChildren": "Aucune sous-catégorie"
     },
     "NotFound": {
-      "title": "Oups! Page introuvable",
-      "subtitle": "Nous n'avons pas pu trouver la page que vous cherchez.",
-      "backHome": "Retour à l'accueil"
-    },
+    "eyebrow": "Erreur 404",
+    "title": "Cette page s’est perdue en chemin",
+    "subtitle": "Le lien est peut-être erroné ou la page a été déplacée. Pas d’inquiétude : tout le reste du catalogue est bien au chaud.",
+    "backHome": "Retour à l’accueil",
+    "browse": "Parcourir le catalogue",
+    "maybe": "Vous cherchiez peut-être",
+    "popular": "Catégories :",
+    "links": {
+      "catalogue": {
+        "title": "Le catalogue",
+        "desc": "Tous nos produits de chauffage au sol."
+      },
+      "quote": {
+        "title": "Calculer mon pack",
+        "desc": "Le prix exact pour votre surface."
+      },
+      "pro": {
+        "title": "Espace PRO",
+        "desc": "Prix HTVA et avantages pour les professionnels."
+      },
+      "contact": {
+        "title": "Nous appeler",
+        "desc": "+32 494 04 29 32, on vous aide à trouver."
+      }
+    }
+  },
     "Categories": {
       "title": "Nos catégories",
       "subtitle": "Découvrez l’ensemble de nos solutions de chauffage au sol et accessoires.",

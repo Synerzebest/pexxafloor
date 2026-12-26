@@ -684,10 +684,32 @@
       "title": "Custom PRO discounts", "description": "Assign specific discounts by category, subcategory or child subcategory. The most specific rule replaces the inherited rule.", "searchPlaceholder": "Search by name, company or email…", "loading": "Loading…", "noUsers": "No PRO customer found.", "selectUser": "Select a PRO customer to configure their discounts.", "customCount": "{count, plural, one {# custom discount} other {# custom discounts}}", "loadError": "Unable to load PRO discounts.", "saveError": "Unable to save discounts.", "saved": "Custom discounts saved.", "invalidDiscount": "Each discount must be between 0 and 100%.", "save": "Save discounts", "saving": "Saving…", "generalTitle": "General discounts by category", "generalDescription": "These discounts are the default for every PRO customer and can be overridden by a custom rule.", "saveGeneral": "Save general discounts", "generalSaved": "General discounts saved.", "generalSaveError": "Unable to save general discounts.", "ruleHelp": "Leave a field empty to inherit the discount from the parent level. Any entered value, including 0%, replaces the inherited discount without being added to it.", "generalDiscount": "General discount: {discount}%", "inheritedPlaceholder": "Inherited: {discount}%", "customDiscountLabel": "Custom discount", "inheritsDiscount": "inherits {discount}%", "categoryLevel": "Category", "subcategoryLevel": "Subcategory", "subsubcategoryLevel": "Child subcategory", "noChildren": "No subcategories"
     },
     "NotFound": {
-      "title": "Whoops! Page not found",
-      "subtitle": "We couldn't find the page you are looking for.",
-      "backHome": "Get back home"
-    },
+    "eyebrow": "Error 404",
+    "title": "This page got lost along the way",
+    "subtitle": "The link may be wrong or the page has moved. Don’t worry: the rest of the catalogue is still nice and warm.",
+    "backHome": "Back to home",
+    "browse": "Browse the catalogue",
+    "maybe": "Maybe you were looking for",
+    "popular": "Categories:",
+    "links": {
+      "catalogue": {
+        "title": "The catalogue",
+        "desc": "All our underfloor heating products."
+      },
+      "quote": {
+        "title": "Price my pack",
+        "desc": "The exact price for your floor area."
+      },
+      "pro": {
+        "title": "PRO area",
+        "desc": "Prices excl. VAT and benefits for professionals."
+      },
+      "contact": {
+        "title": "Call us",
+        "desc": "+32 494 04 29 32, we’ll help you find it."
+      }
+    }
+  },
     "Categories": {
       "title": "Our categories",
       "subtitle": "Discover all our underfloor heating solutions and accessories.",
