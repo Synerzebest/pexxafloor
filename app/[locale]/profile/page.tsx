@@ -60,7 +60,7 @@ export default async function ProfilePage({
   return (
     <>
       <Navbar />
-      <main className="min-h-screen bg-gray-50/70 pb-20 pt-[var(--navbar-height)]">
+      <main className="min-h-screen overflow-x-clip bg-gray-50/70 pb-20 pt-[var(--navbar-height)]">
         {/* Identity band */}
         <section className="relative overflow-hidden bg-slate-950 text-white">
           <div
@@ -103,14 +103,14 @@ export default async function ProfilePage({
           </div>
         </section>
 
-        <div className="relative mx-auto -mt-16 grid max-w-6xl gap-6 px-4 sm:px-6 lg:grid-cols-[340px_minmax(0,1fr)] lg:items-start">
-          <aside className="space-y-6 lg:sticky lg:top-[calc(var(--navbar-height)+1.5rem)]">
+        <div className="relative mx-auto -mt-16 grid max-w-6xl grid-cols-1 gap-6 px-4 sm:px-6 lg:grid-cols-[340px_minmax(0,1fr)] lg:items-start">
+          <aside className="min-w-0 space-y-6 lg:sticky lg:top-[calc(var(--navbar-height)+1.5rem)]">
             <ProStatusCard isPro={isPro} application={app} />
             <ProfileShortcuts isPro={isPro} />
             <SavedAddresses />
           </aside>
 
-          <div className="rounded-3xl border border-gray-200 bg-white p-5 shadow-sm sm:p-8">
+          <div className="min-w-0 rounded-3xl border border-gray-200 bg-white p-4 shadow-sm sm:p-8">
             <UserOrders />
           </div>
         </div>

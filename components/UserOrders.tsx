@@ -151,7 +151,7 @@ export default function UserOrders() {
   return (
     // #orders: target of the "My orders" link in the user menu (offset for the fixed navbar)
     <section id="orders" className="mx-auto max-w-5xl scroll-mt-32">
-      <div className="mb-7 flex items-end justify-between gap-4">
+      <div className="mb-7 flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-orange-600">
             PexxaFloor
@@ -208,9 +208,9 @@ export default function UserOrders() {
                       </p>
                     </div>
                   </div>
-                  <div className="flex items-center justify-between gap-4 sm:justify-end">
+                  <div className="flex min-w-0 flex-wrap items-center justify-between gap-3 sm:flex-nowrap sm:justify-end">
                     {/* Fulfilment status and payment are independent */}
-                    <div className="flex flex-wrap items-center gap-2">
+                    <div className="flex min-w-0 flex-wrap items-center gap-2">
                       <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold ring-1 ring-inset ${statusStyles[status] || "bg-gray-50 text-gray-600 ring-gray-200"}`}>
                         <StatusIcon status={status} />
                         {statusLabel(status)}
@@ -262,7 +262,7 @@ export default function UserOrders() {
                           </div>
                           <div className="mt-4 border-t border-gray-100 pt-3">
                             <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-gray-400">{tc("includedProducts")}</p>
-                            <div className="grid gap-2 sm:grid-cols-2">
+                            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                               {item.products?.map((product: PackProduct) => (
                                 <div key={product.id} className="flex items-center gap-3 rounded-lg bg-gray-50 p-2.5">
                                   <Image src={product.image || "/images/box.png"} alt={product.description} width={44} height={44} className="h-11 w-11 shrink-0 rounded-lg bg-white object-contain" />
@@ -372,7 +372,7 @@ function OrderAddress({
       {editing ? (
         <div className="space-y-3">
           {input("address", tc("addressStreet"))}
-          <div className="grid gap-3 sm:grid-cols-[140px_1fr_1fr]">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-[140px_minmax(0,1fr)_minmax(0,1fr)]">
             {input("postal_code", tc("addressPostalCode"))}
             {input("city", tc("addressCity"))}
             {input("country", tc("addressCountry"))}
@@ -393,7 +393,7 @@ function OrderAddress({
         </div>
       ) : (
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="min-w-0 text-gray-600">
+          <p className="min-w-0 break-words text-gray-600">
             <span className="font-medium text-gray-900">{tc("deliveryAddress")} :</span> {line || "—"}
           </p>
           {editable ? (
