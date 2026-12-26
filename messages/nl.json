@@ -36,6 +36,8 @@
       "bestSellers": "Bestverkochte producten",
       "proArea": "PRO-zone",
       "exclusiveDiscounts": "Exclusieve kortingen",
+      "proBadgeHide": "Verbergen",
+      "proBadgeText": "Prijzen excl. btw, kortingen en welkomstkrediet",
       "vatExcluded": "excl. btw",
       "vatIncluded": "incl. btw",
       "proDiscount": "PRO-korting −{discount}%",
@@ -523,6 +525,7 @@
       "optional": "optioneel",
       "town": "Gemeente / Stad",
       "county": "Land",
+      "defaultCountry": "België",
       "postcode": "Postcode",
       "vat": "BTW-nummer",
       "whatsapp": "WhatsApp-nummer",
@@ -588,7 +591,7 @@
         "address_line2": "Bijv. Gebouw B, bus 3",
         "postcode": "Bijv. 1000",
         "town": "Bijv. Brussel",
-        "county": "Bijv. Brussels Hoofdstedelijk Gewest"
+        "county": "Bijv. België"
       },
       "status": {
         "pending": "In afwachting",

@@ -11,7 +11,8 @@ export default async function ProSignupPage() {
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user) redirect(`/${locale}/login`);
+  // Not logged in: straight to account creation with the PRO request switched on
+  if (!user) redirect(`/${locale}/signup?pro=1`);
 
   const { data: profile } = await supabase
     .from("profiles")

@@ -13,9 +13,12 @@ import AuthShell, { AuthAlert, AuthDivider, GoogleButton, authInputClass } from 
 export default function SignupForm({
   locale,
   nextPath,
+  initialPro = false,
 }: {
   locale: string;
   nextPath?: string;
+  /** /signup?pro=1 ("Devenir PRO" while logged out): PRO request already switched on */
+  initialPro?: boolean;
 }) {
   const t = useTranslations("Signup");
   const tPro = useTranslations("ProSignup");
@@ -28,8 +31,8 @@ export default function SignupForm({
   const [loading, setLoading] = useState(false);
   const [confirmationSent, setConfirmationSent] = useState(false);
   // "Je suis professionnel": the PRO request is sent together with the account creation
-  const [isPro, setIsPro] = useState(false);
-  const [pro, setPro] = useState({ company: "", vat: "", businessType: "installer", phone: "", whatsapp: "", address1: "", postcode: "", town: "" });
+  const [isPro, setIsPro] = useState(initialPro);
+  const [pro, setPro] = useState({ company: "", vat: "", businessType: "installer", phone: "", whatsapp: "", address1: "", postcode: "", town: "", country: tPro("defaultCountry") });
   const [proTerms, setProTerms] = useState(false);
   const [proOutcome, setProOutcome] = useState<"sent" | "failed" | null>(null);
   // Loading message: "creating your account", then (PRO) "sending your PRO application"
@@ -364,8 +367,11 @@ export default function SignupForm({
                   <ProInput id="pro_phone" label={tPro("phone")} value={pro.phone} onChange={setProField("phone")} type="tel" autoComplete="tel" />
                   <ProInput id="pro_whatsapp" label={tPro("whatsapp")} value={pro.whatsapp} onChange={setProField("whatsapp")} type="tel" optional={tPro("optional")} />
                   <ProInput id="pro_address1" label={tPro("addr1")} value={pro.address1} onChange={setProField("address1")} autoComplete="address-line1" />
+                </div>
+                <div className="grid gap-x-3 gap-y-2.5 sm:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)_minmax(0,1fr)]">
                   <ProInput id="pro_postcode" label={tPro("postcode")} value={pro.postcode} onChange={setProField("postcode")} autoComplete="postal-code" />
                   <ProInput id="pro_town" label={tPro("town")} value={pro.town} onChange={setProField("town")} autoComplete="address-level2" />
+                  <ProInput id="pro_country" label={tPro("county")} value={pro.country} onChange={setProField("country")} autoComplete="country-name" />
                 </div>
               </div>
             </motion.fieldset>

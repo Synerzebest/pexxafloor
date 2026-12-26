@@ -33,6 +33,7 @@ export default function ProSignupForm({ locale }: Props) {
   const [addr2, setAddr2]         = useState('');
   const [town, setTown]           = useState('');
   const [postcode, setPostcode]   = useState('');
+  const [country, setCountry]     = useState(() => t('defaultCountry'));
   const [acceptedTerms, setAcceptedTerms] = useState(false);
 
   const [loading, setLoading] = useState(false);
@@ -99,7 +100,8 @@ export default function ProSignupForm({ locale }: Props) {
       !vat.trim() ||
       !addr1.trim() ||
       !town.trim() ||
-      !postcode.trim()
+      !postcode.trim() ||
+      !country.trim()
     ) {
       setErr(t('errors.required'));
       return;
@@ -154,6 +156,8 @@ export default function ProSignupForm({ locale }: Props) {
       address_line2: addr2.trim() || null,
       town: town.trim(),
       postcode: postcode.trim(),
+      // "county" column = country (labelled "Pays" in the admin)
+      county: country.trim(),
     });
 
     setLoading(false);
@@ -365,6 +369,16 @@ export default function ProSignupForm({ locale }: Props) {
                     className={inputBase}
                     value={postcode}
                     onChange={e => setPostcode(e.target.value)}
+                  />
+                </div>
+
+                <div>
+                  <label className={labelBase}>{t("county")}</label>
+                  <input
+                    className={inputBase}
+                    value={country}
+                    onChange={e => setCountry(e.target.value)}
+                    autoComplete="country-name"
                   />
                 </div>
               </div>

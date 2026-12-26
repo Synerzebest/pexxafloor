@@ -7,7 +7,7 @@ import SignupForm from "@/components/auth/SignupForm";
 export default async function SignupPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string }>;
+  searchParams: Promise<{ next?: string; pro?: string }>;
 }) {
   const cookieStore = await cookies();
 
@@ -40,7 +40,9 @@ export default async function SignupPage({
       ? params.next
       : undefined;
 
-  if (user) redirect(nextPath || `/${locale}/profile`);
+  const wantsPro = params.pro === "1";
 
-  return <SignupForm locale={locale} nextPath={nextPath} />;
+  if (user) redirect(wantsPro ? `/${locale}/pro-signup` : nextPath || `/${locale}/profile`);
+
+  return <SignupForm locale={locale} nextPath={nextPath} initialPro={wantsPro} />;
 }

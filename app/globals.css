@@ -24,3 +24,15 @@ html {
     scroll-behavior: auto;
   }
 }
+
+/* Floating PRO tab (components/ProBadge.tsx): slides in from the right edge */
+@keyframes pro-badge-enter {
+  from { transform: translateX(110%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+.pro-badge-enter {
+  animation: pro-badge-enter 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.6s both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pro-badge-enter { animation: none; }
+}

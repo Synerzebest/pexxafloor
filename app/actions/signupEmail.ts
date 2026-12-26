@@ -19,6 +19,8 @@ type ProApplicationInput = {
   address_line2: string | null;
   town: string;
   postcode: string;
+  // Stored in the existing "county" column, labelled "Pays" in the admin
+  county: string;
 };
 
 /**
@@ -47,10 +49,11 @@ function readProApplication(formData: FormData, name: string, email: string):
     address_line2: field("pro_address2") || null,
     town: field("pro_town"),
     postcode: field("pro_postcode"),
+    county: field("pro_country"),
   };
 
   if (!application.first_name || !application.last_name) return { application: null, error: "pro_full_name" };
-  const required = [application.phone, application.company_name, application.vat, application.address_line1, application.town, application.postcode];
+  const required = [application.phone, application.company_name, application.vat, application.address_line1, application.town, application.postcode, application.county];
   if (required.some((value) => !value)) return { application: null, error: "pro_required" };
   return { application, error: null };
 }
