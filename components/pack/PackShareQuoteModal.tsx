@@ -7,56 +7,16 @@ import { ArrowLeft, ArrowRight, Briefcase, Share2, UserRound, X } from "lucide-r
 import { useTranslations } from "next-intl";
 import type { PackQuoteDraft } from "@/context/QuoteContext";
 import { sanitizeForPDF as s } from "@/utils/sanitize";
+import { useStoreData } from "@/context/StoreDataProvider";
+import {
+  buildQuotePdf,
+  LOGO_RATIO,
+  PACK_PHOTO_RATIO,
+  THUMB_MM,
+  type QuotePricing,
+} from "@/lib/quotes/quotePdf";
 
-type ShareLine = {
-  id: string;
-  description: string;
-  quantity: number;
-  reference?: string | null;
-  image?: string | null;
-  proUnitPrice: number;
-  customerUnitPrice: number;
-  proTotal: number;
-  customerTotal: number;
-  discountPercent: number;
-};
-
-type SharePricing = {
-  proIssuer: QuoteIssuer;
-  packName: string;
-  projectReference?: string | null;
-  customerName?: string | null;
-  customerPhone?: string | null;
-  customerEmail?: string | null;
-  projectType?: string | null;
-  lines: ShareLine[];
-  proTotal: number;
-  customerTotal: number;
-  margin: number;
-};
-
-type QuoteIssuer = {
-  name: string;
-  addressLine1?: string | null;
-  addressLine2?: string | null;
-  postcode?: string | null;
-  town?: string | null;
-  country?: string | null;
-  phone?: string | null;
-  email?: string | null;
-  vat?: string | null;
-};
-
-const UNISIS_ISSUER: QuoteIssuer = {
-  name: "Unisis Development SRL",
-  addressLine1: "Rue du Broek 114",
-  postcode: "1082",
-  town: "BERCHEM-SAINTE-AGATHE",
-  country: "Belgique",
-  phone: "+32 494 042 932",
-  email: "info@pexxafloor.be",
-  vat: "BE 0871.407.121",
-};
+type SharePricing = QuotePricing;
 
 type ShareMode = "pro" | "customer" | "guest";
 
@@ -78,14 +38,6 @@ type GuestPdfLabels = {
 };
 
 const LOGO_URL = "/images/pexxafloor-logo.png"; // jsPDF cannot embed SVG; 2400 x 415 px
-const LOGO_RATIO = 2400 / 415;
-const THUMB_MM = 11;
-
-/** Pack names are stored as "Pack ...": never prefix them a second time. */
-function packTitle(name: string) {
-  const trimmed = name.trim();
-  return /^pack\b/i.test(trimmed) ? trimmed : `Pack ${trimmed}`;
-}
 
 /**
  * Redraws an image as a white-background square JPEG: jsPDF only embeds PNG/JPEG,
@@ -124,6 +76,48 @@ async function loadImages(urls: (string | null | undefined)[]) {
   return new Map(entries.filter((entry): entry is readonly [string, string] => entry[1] !== null));
 }
 
+/**
+ * Pack photo for the quote header: cropped like object-cover, rounded corners on white,
+ * with a dark shade at the bottom so the pack name printed over it stays readable.
+ */
+function loadPackPhoto(url: string, widthPx = 864): Promise<string | null> {
+  return new Promise((resolve) => {
+    const img = new window.Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => {
+      try {
+        const width = widthPx;
+        const height = Math.round(widthPx / PACK_PHOTO_RATIO);
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return resolve(null);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, width, height);
+        const radius = Math.round(width * 0.04);
+        ctx.beginPath();
+        ctx.roundRect(0, 0, width, height, radius);
+        ctx.clip();
+        const scale = Math.max(width / img.width, height / img.height);
+        const drawWidth = img.width * scale;
+        const drawHeight = img.height * scale;
+        ctx.drawImage(img, (width - drawWidth) / 2, (height - drawHeight) / 2, drawWidth, drawHeight);
+        const shade = ctx.createLinearGradient(0, height * 0.45, 0, height);
+        shade.addColorStop(0, "rgba(15, 23, 42, 0)");
+        shade.addColorStop(1, "rgba(15, 23, 42, 0.78)");
+        ctx.fillStyle = shade;
+        ctx.fillRect(0, 0, width, height);
+        resolve(canvas.toDataURL("image/jpeg", 0.88));
+      } catch {
+        resolve(null);
+      }
+    };
+    img.onerror = () => resolve(null);
+    img.src = url;
+  });
+}
+
 /** Draws the product thumbnail in the first table column. */
 function drawThumbnailCell(doc: jsPDF, images: Map<string, string>, imageByRow: (string | null | undefined)[]) {
   return (data: { section: string; column: { index: number }; row: { index: number }; cell: { x: number; y: number; width: number; height: number } }) => {
@@ -142,233 +136,6 @@ function formatPrice(value: number) {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }).format(value);
-}
-
-async function buildQuotePdf({
-  pricing,
-  mode,
-  customerDiscount,
-}: {
-  pricing: SharePricing;
-  mode: ShareMode;
-  customerDiscount: number;
-}) {
-  const doc = new jsPDF();
-  const [logo, images] = await Promise.all([
-    mode === "customer" ? Promise.resolve(null) : loadPexxaLogo().catch(() => null),
-    loadImages(pricing.lines.map((line) => line.image)),
-  ]);
-  const isCustomer = mode === "customer";
-  const issuer = isCustomer ? pricing.proIssuer : UNISIS_ISSUER;
-  const title = "Devis";
-  const discountRate = isCustomer ? customerDiscount / 100 : 0;
-  const visibleLines = isCustomer
-    ? pricing.lines
-    : pricing.lines.filter((line) => !line.id.startsWith("additional-item:"));
-  const lines = visibleLines.map((line) => {
-    if (isCustomer) {
-      return [
-        "",
-        s(line.reference || "-"),
-        s(line.description),
-        s(String(line.quantity)),
-      ];
-    }
-
-    const unitPrice = line.proUnitPrice;
-    const total = unitPrice * line.quantity;
-
-    return [
-      "",
-      s(line.reference || "-"),
-      s(line.description),
-      s(String(line.quantity)),
-      s(`${formatPrice(unitPrice)} EUR`),
-      s(`${formatPrice(total)} EUR`),
-    ];
-  });
-
-  const additionalItemsTotal = pricing.lines
-    .filter((line) => line.id.startsWith("additional-item:"))
-    .reduce((sum, line) => sum + line.customerTotal, 0);
-  const supplyCustomerTotal = pricing.customerTotal - additionalItemsTotal;
-  const totalHTVA = isCustomer
-    ? supplyCustomerTotal * (1 - discountRate) + additionalItemsTotal
-    : pricing.proTotal;
-  const totalTVAC = totalHTVA * 1.21;
-
-  const pageWidth = doc.internal.pageSize.getWidth();
-  const pageHeight = doc.internal.pageSize.getHeight();
-
-  doc.setFillColor(248, 250, 252);
-  doc.rect(0, 0, pageWidth, 48, "F");
-
-  if (isCustomer) {
-    // Quote issued by the PRO to their own customer: the PRO's company identifies it
-    doc.setTextColor(17, 24, 39);
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(19);
-    doc.text(s(issuer.name), 14, 16);
-
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(8);
-    doc.setTextColor(75, 85, 99);
-    const headerAddress = [issuer.addressLine1, issuer.addressLine2].filter(Boolean).join(", ");
-    const headerTown = [issuer.postcode, issuer.town].filter(Boolean).join(" ");
-    if (headerAddress) doc.text(s(headerAddress), 14, 22);
-    if (headerTown) doc.text(s(headerTown), 14, 27);
-  } else if (logo) {
-    // PexxaFloor quote: brand logo (legal company details stay in the footer)
-    const logoWidth = 58;
-    doc.addImage(logo, "PNG", 14, 11, logoWidth, logoWidth / LOGO_RATIO);
-  } else {
-    doc.setTextColor(17, 24, 39);
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(19);
-    doc.text("PexxaFloor", 14, 18);
-  }
-
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(12);
-  doc.setTextColor(245, 126, 32);
-  doc.text(s(title), 14, 38);
-
-  if (isCustomer) {
-    doc.setFontSize(9);
-    doc.text("PexxaFloor", pageWidth - 14, 38, { align: "right" });
-  }
-
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(9);
-  doc.setTextColor(75, 85, 99);
-  doc.text(s(`Date : ${new Date().toLocaleDateString("fr-BE")}`), pageWidth - 14, 18, {
-    align: "right",
-  });
-  doc.text(s(`Reference projet : ${pricing.projectReference || "-"}`), pageWidth - 14, 25, {
-    align: "right",
-  });
-
-  doc.setTextColor(17, 24, 39);
-  doc.setFontSize(11);
-  doc.setFont("helvetica", "bold");
-  doc.text(s(packTitle(pricing.packName)), 14, 58);
-  doc.setFont("helvetica", "normal");
-
-  const customerDetails = [
-    pricing.customerName ? `Client : ${pricing.customerName}` : null,
-    pricing.customerPhone ? `GSM : ${pricing.customerPhone}` : null,
-    pricing.customerEmail ? `Email : ${pricing.customerEmail}` : null,
-    pricing.projectType ? `Type de projet : ${pricing.projectType}` : null,
-  ].filter(Boolean) as string[];
-
-  customerDetails.forEach((detail, index) => {
-    doc.setFontSize(9);
-    doc.setTextColor(75, 85, 99);
-    doc.text(s(detail), 14, 65 + index * 6);
-  });
-
-  if (isCustomer && customerDiscount > 0) {
-    doc.setTextColor(75, 85, 99);
-    doc.setFontSize(9);
-    doc.text(s(`Remise appliquee : ${customerDiscount}%`), 14, 65 + customerDetails.length * 6);
-  }
-
-  const tableStartY =
-    68 +
-    customerDetails.length * 6 +
-    (isCustomer && customerDiscount > 0 ? 10 : 0);
-
-  autoTable(doc, {
-    startY: tableStartY,
-    head: [
-      isCustomer
-        ? ["", s("Reference"), s("Produit"), s("Qte")]
-        : ["", s("Reference"), s("Produit"), s("Qte"), s("PU HTVA"), s("Total HTVA")],
-    ],
-    body: lines,
-    bodyStyles: { minCellHeight: THUMB_MM + 3, valign: "middle" },
-    didDrawCell: drawThumbnailCell(doc, images, visibleLines.map((line) => line.image)),
-    margin: { left: 14, right: 14, bottom: 34 },
-    styles: {
-      fontSize: 8.5,
-      cellPadding: 3,
-      font: "helvetica",
-      lineColor: [229, 231, 235],
-      lineWidth: 0.2,
-    },
-    headStyles: {
-      fillColor: [17, 24, 39],
-      textColor: [255, 255, 255],
-      fontStyle: "bold",
-    },
-    alternateRowStyles: {
-      fillColor: [249, 250, 251],
-    },
-    columnStyles: isCustomer
-      ? {
-          0: { cellWidth: THUMB_MM + 3 },
-          1: { cellWidth: 30 },
-          2: { cellWidth: "auto" },
-          3: { halign: "center", cellWidth: 18 },
-        }
-      : {
-          0: { cellWidth: THUMB_MM + 3 },
-          1: { cellWidth: 24 },
-          2: { cellWidth: "auto" },
-          3: { halign: "center", cellWidth: 14 },
-          4: { halign: "right", cellWidth: 28 },
-          5: { halign: "right", cellWidth: 30 },
-        },
-  });
-
-  const finalY = (doc as any).lastAutoTable.finalY + 12;
-  const rightX = pageWidth - 14;
-
-  doc.setFillColor(249, 250, 251);
-  doc.roundedRect(pageWidth - 80, finalY - 7, 66, 26, 3, 3, "F");
-  doc.setTextColor(17, 24, 39);
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(11);
-  doc.text(s(`Total HTVA : ${formatPrice(totalHTVA)} EUR`), rightX, finalY, {
-    align: "right",
-  });
-  doc.text(s(`Total TVAC : ${formatPrice(totalTVAC)} EUR`), rightX, finalY + 8, {
-    align: "right",
-  });
-
-  const footerAddress = [
-    issuer.addressLine1,
-    issuer.addressLine2,
-    [issuer.postcode, issuer.town].filter(Boolean).join(" "),
-    issuer.country,
-  ]
-    .filter(Boolean)
-    .join(" - ");
-  const footerContact = [issuer.phone && `TEL: ${issuer.phone}`, issuer.email]
-    .filter(Boolean)
-    .join(" - ");
-  const footerLines = [
-    [issuer.name, footerAddress].filter(Boolean).join(" - "),
-    footerContact,
-    issuer.vat ? `TVA/BTW ${issuer.vat}` : null,
-  ].filter(Boolean) as string[];
-
-  const pageCount = doc.getNumberOfPages();
-  for (let page = 1; page <= pageCount; page += 1) {
-    doc.setPage(page);
-    doc.setDrawColor(229, 231, 235);
-    doc.line(14, pageHeight - 25, pageWidth - 14, pageHeight - 25);
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(6.5);
-    doc.setTextColor(107, 114, 128);
-    footerLines.forEach((line, index) => {
-      doc.text(s(line), pageWidth / 2, pageHeight - 19 + index * 5, {
-        align: "center",
-      });
-    });
-  }
-
-  return doc;
 }
 
 async function loadPexxaLogo() {
@@ -458,6 +225,7 @@ async function buildGuestQuotePdf(
 
 export function PackShareQuoteModal({ open, draft, isPro, quoteDate, onClose }: Props) {
   const t = useTranslations("QuoteShare");
+  const { getPackImage } = useStoreData();
 
   // Native share sheet with the PDF (phones, Safari...); where the device cannot share files, download it
   const sharePdf = async () => {
@@ -561,6 +329,23 @@ export function PackShareQuoteModal({ open, draft, isPro, quoteDate, onClose }: 
     ? customerTotalAfterDiscount - pricing.proTotal
     : 0;
 
+  const buildProQuotePdf = async (pricing: SharePricing, mode: "pro" | "customer") => {
+    const packImage = getPackImage(draft.slug);
+    const [logo, packPhoto, thumbnails] = await Promise.all([
+      mode === "pro" ? loadPexxaLogo().catch(() => null) : Promise.resolve(null),
+      packImage ? loadPackPhoto(packImage) : Promise.resolve(null),
+      loadImages(pricing.lines.map((line) => line.image)),
+    ]);
+    return buildQuotePdf({
+      pricing,
+      mode,
+      customerDiscount,
+      settings: draft,
+      images: { logo, packPhoto, thumbnails },
+      quoteDate,
+    });
+  };
+
   const handlePreview = async (mode: ShareMode) => {
     try {
       const doc = mode === "guest"
@@ -572,7 +357,7 @@ export function PackShareQuoteModal({ open, draft, isPro, quoteDate, onClose }: 
             totalInclVat: t("totalInclVat"),
           })
         : pricing
-          ? await buildQuotePdf({ pricing, mode, customerDiscount })
+          ? await buildProQuotePdf(pricing, mode)
           : null;
       if (!doc) return;
       const suffix = mode === "customer" ? "particulier" : mode === "pro" ? "pro" : "estimatif";
