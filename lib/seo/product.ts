@@ -1,4 +1,5 @@
 import "server-only";
+import { unitInclVatCents } from "@/lib/pricing/vat";
 import { cache } from "react";
 import { notFound } from "next/navigation";
 import type { Product } from "@/types/ProductType";
@@ -49,7 +50,7 @@ export function productStructuredData(product: Product, locale: string) {
         sku: product.reference || undefined,
         // Prices in the DB exclude VAT; the public storefront displays 21% VAT.
         offers: Number.isFinite(price) && price >= 0 ? {
-          "@type": "Offer", url, priceCurrency: "EUR", price: (Math.round(price * 1.21 * 100) / 100).toFixed(2),
+          "@type": "Offer", url, priceCurrency: "EUR", price: (unitInclVatCents(price) / 100).toFixed(2),
           seller: { "@type": "Organization", name: "PexxaFloor", url: absoluteUrl("/") },
         } : undefined,
       },

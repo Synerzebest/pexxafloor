@@ -1,5 +1,7 @@
 import { jsPDF } from "jspdf";
 import { autoTable } from "jspdf-autotable";
+import { lineExclVatCents, lineInclVatCents, sumExclVatCents, sumInclVatCents, toCents } from "@/lib/pricing/vat";
+import { packLines } from "@/lib/pricing/pack";
 
 /**
  * PRO quotes (PDF). Pure layout: images arrive already converted to JPEG/PNG data URLs,
@@ -123,6 +125,47 @@ function isAdditional(line: QuoteLine) {
   return line.id.startsWith("additional-item:");
 }
 
+/* ---------- Totals: same rule as the cart and Stripe ---------- */
+
+export type QuoteTotals = { exclVatCents: number; inclVatCents: number; vatCents: number };
+
+/**
+ * Each line is "unit price (rounded to the cent) × quantity" and the TVAC total is the sum
+ * of the TVAC lines, exactly like the cart; never "HTVA total × 1.21", which rounds differently.
+ */
+export function quoteTotals(pricing: QuotePricing, mode: QuoteMode, customerDiscount = 0): QuoteTotals {
+  let exclVatCents = 0;
+  let inclVatCents = 0;
+  for (const line of pricing.lines) {
+    let unit: number;
+    if (mode === "pro") {
+      if (isAdditional(line)) continue; // the PRO's own extras are not on their purchase quote
+      unit = line.proUnitPrice;
+    } else {
+      // The customer discount applies to the PexxaFloor supply only, line by line
+      unit = isAdditional(line)
+        ? line.customerUnitPrice
+        : toCents(line.customerUnitPrice * (1 - customerDiscount / 100)) / 100;
+    }
+    exclVatCents += lineExclVatCents(unit, line.quantity);
+    inclVatCents += lineInclVatCents(unit, line.quantity);
+  }
+  return { exclVatCents, inclVatCents, vatCents: inclVatCents - exclVatCents };
+}
+
+/** Estimate of a configured pack (visitors): the cart's pack total. */
+export function estimateTotals(
+  products: { id: string; unit_price?: number | null; price?: number | null; total_price?: number | null }[],
+  quantities: Record<string, number>
+): QuoteTotals {
+  const lines = packLines(products, quantities);
+  const exclVatCents = sumExclVatCents(lines);
+  const inclVatCents = sumInclVatCents(lines);
+  return { exclVatCents, inclVatCents, vatCents: inclVatCents - exclVatCents };
+}
+
+const euroCents = (cents: number) => euro(cents / 100);
+
 /** Right-aligned "Label : value", label muted and value dark. */
 function labelValueRight(doc: jsPDF, label: string, value: string, rightX: number, y: number) {
   const text = pdfText(value);
@@ -166,6 +209,181 @@ function drawGroupLabel(doc: jsPDF, label: string, x: number, y: number) {
   doc.text(pdfText(label), x, y);
 }
 
+const M = 14;
+
+export type SettingsLabels = {
+  heading: string;
+  step: string;
+  pipe: string;
+  clips: string;
+  insulation: string;
+  surface: string;
+  pipeEstimate: (length: number, circuits: number) => string;
+};
+
+const FR_SETTINGS_LABELS: SettingsLabels = {
+  heading: "Paramètres du pack",
+  step: "Pas de pose (entre les tuyaux)",
+  pipe: "Type de tuyau",
+  clips: "Hauteur des agrafes",
+  insulation: "Isolation de la natte",
+  surface: "Surface à chauffer",
+  pipeEstimate: (length, circuits) => `Longueur de tuyau estimée : ${length} m  -  Circuits : ${circuits}`,
+};
+
+/**
+ * "Pack settings" block (chips as on the configurator) with the pack photo on the right.
+ * Returns the y where the block ends.
+ */
+function drawPackSection(
+  doc: jsPDF,
+  {
+    top,
+    settings,
+    packName,
+    packPhoto,
+    labels,
+  }: {
+    top: number;
+    settings: QuotePackSettings;
+    packName: string;
+    packPhoto?: string | null;
+    labels: SettingsLabels;
+  }
+) {
+  const rightX = doc.internal.pageSize.getWidth() - M;
+  const leftColRight = 116;
+  const photoX = rightX - PHOTO_W;
+  const photoY = top - 5;
+
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(11.5);
+  doc.setTextColor(...INK);
+  const heading = pdfText(labels.heading);
+  doc.text(heading, M, top);
+  const headingWidth = doc.getTextWidth(heading);
+  doc.setTextColor(...ORANGE);
+  doc.text(" PexxaFloor", M + headingWidth, top);
+  doc.setDrawColor(...INK);
+  doc.setLineWidth(0.35);
+  doc.line(M, top + 3, leftColRight, top + 3);
+
+  const col2 = M + 56;
+  const row1 = top + 11;
+  drawGroupLabel(doc, labels.step, M, row1);
+  drawChips(doc, M, row1 + 2.5, ["20 cm", "15 cm", "10 cm"], `${settings.pasDePose} cm`);
+  drawGroupLabel(doc, labels.pipe, col2, row1);
+  drawChips(doc, col2, row1 + 2.5, ["PERT", "PERT-AL-PERT"], settings.tuyauType);
+
+  const row2 = row1 + 16;
+  let surfaceX = M;
+  if (settings.slug === "agrafe") {
+    drawGroupLabel(doc, labels.clips, M, row2);
+    drawChips(doc, M, row2 + 2.5, ["40 mm", "60 mm"], `${settings.typeAgrafe} mm`);
+    surfaceX = col2;
+  } else if (settings.slug === "natte") {
+    drawGroupLabel(doc, labels.insulation, M, row2);
+    drawChips(doc, M, row2 + 2.5, ["0 mm", "15 mm", "30 mm"], `${settings.typeIsolation} mm`);
+    surfaceX = col2;
+  }
+
+  drawGroupLabel(doc, labels.surface, surfaceX, row2);
+  doc.setFillColor(255, 255, 255);
+  doc.setDrawColor(209, 213, 219);
+  doc.setLineWidth(0.25);
+  doc.roundedRect(surfaceX, row2 + 2.5, 20, 7, 1.6, 1.6, "FD");
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(9);
+  doc.setTextColor(...INK);
+  doc.text(pdfText(String(settings.surface)), surfaceX + 3, row2 + 7.3);
+  doc.setFont("helvetica", "normal");
+  doc.setTextColor(...SOFT);
+  doc.text("m²", surfaceX + 22.5, row2 + 7.3);
+
+  const pipeLength = Math.ceil((settings.surface / settings.pasDePose) * 100);
+  const circuits = Math.ceil(pipeLength / 100);
+  doc.setFontSize(8.5);
+  doc.setTextColor(...SOFT);
+  doc.text(pdfText(labels.pipeEstimate(pipeLength, circuits)), M, row2 + 16);
+
+  // Pack photo with its name over a dark shade (shade baked into the image)
+  if (packPhoto) {
+    doc.addImage(packPhoto, "JPEG", photoX, photoY, PHOTO_W, PHOTO_H);
+  } else {
+    doc.setFillColor(30, 41, 59);
+    doc.roundedRect(photoX, photoY, PHOTO_W, PHOTO_H, 3, 3, "F");
+  }
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(13);
+  doc.setTextColor(255, 255, 255);
+  const photoTitle = doc.splitTextToSize(pdfText(packTitle(packName)), PHOTO_W - 10) as string[];
+  doc.text(photoTitle.slice(-2), photoX + 5, photoY + PHOTO_H - 6 - (Math.min(photoTitle.length, 2) - 1) * 5.5, {
+    lineHeightFactor: 1.15,
+  });
+
+  return Math.max(row2 + 16, photoY + PHOTO_H);
+}
+
+/** Totals card under the table (new page if it does not fit). Returns its top y. */
+function drawTotalsBox(doc: jsPDF, rows: [string, string][], total: [string, string]) {
+  const pageHeight = doc.internal.pageSize.getHeight();
+  const rightX = doc.internal.pageSize.getWidth() - M;
+  const boxWidth = 84;
+  const boxHeight = 7 + rows.length * 6.5 + 11;
+  let boxY = (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 8;
+  if (boxY + boxHeight > pageHeight - 34) {
+    doc.addPage();
+    boxY = 20;
+  }
+  const boxX = rightX - boxWidth;
+
+  doc.setFillColor(...BAND);
+  doc.setDrawColor(...LINE);
+  doc.setLineWidth(0.25);
+  doc.roundedRect(boxX, boxY, boxWidth, boxHeight, 3, 3, "FD");
+  doc.setFontSize(9.5);
+  rows.forEach(([label, value], index) => {
+    const y = boxY + 8 + index * 6.5;
+    doc.setFont("helvetica", "normal");
+    doc.setTextColor(...MUTED);
+    doc.text(pdfText(label), boxX + 6, y);
+    doc.setTextColor(...INK);
+    doc.text(pdfText(value), rightX - 6, y, { align: "right" });
+  });
+  const totalY = boxY + boxHeight - 6;
+  doc.setDrawColor(...LINE);
+  doc.line(boxX + 6, totalY - 6.5, rightX - 6, totalY - 6.5);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(11);
+  doc.setTextColor(...INK);
+  doc.text(pdfText(total[0]), boxX + 6, totalY);
+  doc.setFontSize(13);
+  doc.setTextColor(...ORANGE);
+  doc.text(pdfText(total[1]), rightX - 6, totalY, { align: "right" });
+  return { x: boxX, y: boxY, height: boxHeight };
+}
+
+/** Footer lines (centered) + page numbers, on every page. */
+function drawFooter(doc: jsPDF, footerLines: string[]) {
+  const pageWidth = doc.internal.pageSize.getWidth();
+  const pageHeight = doc.internal.pageSize.getHeight();
+  const rightX = pageWidth - M;
+  const pageCount = doc.getNumberOfPages();
+  for (let page = 1; page <= pageCount; page += 1) {
+    doc.setPage(page);
+    doc.setDrawColor(...LINE);
+    doc.setLineWidth(0.25);
+    doc.line(M, pageHeight - 24, rightX, pageHeight - 24);
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(7);
+    doc.setTextColor(...SOFT);
+    footerLines.forEach((line, index) => {
+      doc.text(pdfText(line), pageWidth / 2, pageHeight - 18 + index * 4.5, { align: "center" });
+    });
+    if (pageCount > 1) doc.text(`${page} / ${pageCount}`, rightX, pageHeight - 18, { align: "right" });
+  }
+}
+
 export function buildQuotePdf({
   pricing,
   mode,
@@ -183,12 +401,9 @@ export function buildQuotePdf({
 }) {
   const doc = new jsPDF();
   const pageWidth = doc.internal.pageSize.getWidth();
-  const pageHeight = doc.internal.pageSize.getHeight();
-  const M = 14;
   const rightX = pageWidth - M;
   const isCustomer = mode === "customer";
   const issuer = isCustomer ? pricing.proIssuer : UNISIS_ISSUER;
-  const discountRate = isCustomer ? customerDiscount / 100 : 0;
 
   /* ---------- Header ---------- */
   const details: [string, string][] = [
@@ -251,80 +466,12 @@ export function buildQuotePdf({
   details.forEach(([label, value], index) => labelValueRight(doc, label, value, rightX, detailsTop + index * 6.5));
 
   /* ---------- Pack settings + photo ---------- */
-  const sectionY = bandHeight + 12;
-  const leftColRight = 116;
-  const photoX = rightX - PHOTO_W;
-  const photoY = sectionY - 5;
-
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(11.5);
-  doc.setTextColor(...INK);
-  const heading = "Paramètres du pack";
-  doc.text(heading, M, sectionY);
-  const headingWidth = doc.getTextWidth(heading);
-  doc.setTextColor(...ORANGE);
-  doc.text(" PexxaFloor", M + headingWidth, sectionY);
-
-  doc.setDrawColor(...INK);
-  doc.setLineWidth(0.35);
-  doc.line(M, sectionY + 3, leftColRight, sectionY + 3);
-
-  const col2 = M + 54;
-  const row1 = sectionY + 11;
-  drawGroupLabel(doc, "Pas de pose (entre les tuyaux)", M, row1);
-  drawChips(doc, M, row1 + 2.5, ["20 cm", "15 cm", "10 cm"], `${settings.pasDePose} cm`);
-  drawGroupLabel(doc, "Type de tuyau", col2, row1);
-  drawChips(doc, col2, row1 + 2.5, ["PERT", "PERT-AL-PERT"], settings.tuyauType);
-
-  const row2 = row1 + 16;
-  let surfaceX = M;
-  if (settings.slug === "agrafe") {
-    drawGroupLabel(doc, "Hauteur des agrafes", M, row2);
-    drawChips(doc, M, row2 + 2.5, ["40 mm", "60 mm"], `${settings.typeAgrafe} mm`);
-    surfaceX = col2;
-  } else if (settings.slug === "natte") {
-    drawGroupLabel(doc, "Isolation de la natte", M, row2);
-    drawChips(doc, M, row2 + 2.5, ["0 mm", "15 mm", "30 mm"], `${settings.typeIsolation} mm`);
-    surfaceX = col2;
-  }
-
-  drawGroupLabel(doc, "Surface à chauffer", surfaceX, row2);
-  doc.setFillColor(255, 255, 255);
-  doc.setDrawColor(209, 213, 219);
-  doc.setLineWidth(0.25);
-  doc.roundedRect(surfaceX, row2 + 2.5, 20, 7, 1.6, 1.6, "FD");
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(9);
-  doc.setTextColor(...INK);
-  doc.text(pdfText(String(settings.surface)), surfaceX + 3, row2 + 7.3);
-  doc.setFont("helvetica", "normal");
-  doc.setTextColor(...SOFT);
-  doc.text("m²", surfaceX + 22.5, row2 + 7.3);
-
-  const pipeLength = Math.ceil((settings.surface / settings.pasDePose) * 100);
-  const circuits = Math.ceil(pipeLength / 100);
-  doc.setFontSize(8.5);
-  doc.setTextColor(...SOFT);
-  doc.text(
-    pdfText(`Longueur de tuyau estimée : ${pipeLength} m  -  Circuits : ${circuits}`),
-    M,
-    row2 + 16
-  );
-  const settingsBottom = row2 + 16;
-
-  // Pack photo with its name over a dark shade (shade baked into the image)
-  if (images.packPhoto) {
-    doc.addImage(images.packPhoto, "JPEG", photoX, photoY, PHOTO_W, PHOTO_H);
-  } else {
-    doc.setFillColor(30, 41, 59);
-    doc.roundedRect(photoX, photoY, PHOTO_W, PHOTO_H, 3, 3, "F");
-  }
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(13);
-  doc.setTextColor(255, 255, 255);
-  const photoTitle = doc.splitTextToSize(pdfText(packTitle(pricing.packName)), PHOTO_W - 10) as string[];
-  doc.text(photoTitle.slice(-2), photoX + 5, photoY + PHOTO_H - 6 - (Math.min(photoTitle.length, 2) - 1) * 5.5, {
-    lineHeightFactor: 1.15,
+  const sectionBottom = drawPackSection(doc, {
+    top: bandHeight + 12,
+    settings,
+    packName: pricing.packName,
+    packPhoto: images.packPhoto,
+    labels: FR_SETTINGS_LABELS,
   });
 
   /* ---------- Products ---------- */
@@ -338,13 +485,13 @@ export function buildQuotePdf({
           pdfText(line.description),
           String(line.quantity),
           euro(line.proUnitPrice),
-          euro(line.proUnitPrice * line.quantity),
+          euroCents(lineExclVatCents(line.proUnitPrice, line.quantity)),
         ]
   );
   const imageByRow = visibleLines.map((line) => line.image);
 
   autoTable(doc, {
-    startY: Math.max(settingsBottom, photoY + PHOTO_H) + 9,
+    startY: sectionBottom + 9,
     head: [
       isCustomer
         ? ["", "Référence", "Produit", "Qté"]
@@ -388,48 +535,12 @@ export function buildQuotePdf({
   });
 
   /* ---------- Totals ---------- */
-  const additionalTotal = pricing.lines.filter(isAdditional).reduce((sum, line) => sum + line.customerTotal, 0);
-  const totalHTVA = isCustomer
-    ? (pricing.customerTotal - additionalTotal) * (1 - discountRate) + additionalTotal
-    : pricing.proTotal;
-  const totalTVAC = totalHTVA * 1.21;
-
+  const totals = quoteTotals(pricing, mode, isCustomer ? customerDiscount : 0);
   const rows: [string, string][] = [];
   if (isCustomer && customerDiscount > 0) rows.push([`Remise appliquée`, `${customerDiscount} %`]);
-  rows.push(["Total HTVA", euro(totalHTVA)], ["TVA 21 %", euro(totalTVAC - totalHTVA)]);
+  rows.push(["Total HTVA", euroCents(totals.exclVatCents)], ["TVA 21 %", euroCents(totals.vatCents)]);
 
-  const boxWidth = 84;
-  const boxHeight = 7 + rows.length * 6.5 + 11;
-  let boxY = (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 8;
-  if (boxY + boxHeight > pageHeight - 34) {
-    doc.addPage();
-    boxY = 20;
-  }
-  const boxX = rightX - boxWidth;
-
-  doc.setFillColor(...BAND);
-  doc.setDrawColor(...LINE);
-  doc.setLineWidth(0.25);
-  doc.roundedRect(boxX, boxY, boxWidth, boxHeight, 3, 3, "FD");
-  doc.setFontSize(9.5);
-  rows.forEach(([label, value], index) => {
-    const y = boxY + 8 + index * 6.5;
-    doc.setFont("helvetica", "normal");
-    doc.setTextColor(...MUTED);
-    doc.text(pdfText(label), boxX + 6, y);
-    doc.setTextColor(...INK);
-    doc.text(pdfText(value), rightX - 6, y, { align: "right" });
-  });
-  const totalY = boxY + boxHeight - 6;
-  doc.setDrawColor(...LINE);
-  doc.line(boxX + 6, totalY - 6.5, rightX - 6, totalY - 6.5);
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(11);
-  doc.setTextColor(...INK);
-  doc.text("Total TVAC", boxX + 6, totalY);
-  doc.setFontSize(13);
-  doc.setTextColor(...ORANGE);
-  doc.text(euro(totalTVAC), rightX - 6, totalY, { align: "right" });
+  drawTotalsBox(doc, rows, ["Total TVAC", euroCents(totals.inclVatCents)]);
 
   /* ---------- Footer (every page) ---------- */
   const footerAddress = [
@@ -447,19 +558,157 @@ export function buildQuotePdf({
     issuer.vat ? `TVA/BTW ${issuer.vat}` : null,
   ].filter(Boolean) as string[];
 
+  drawFooter(doc, footerLines);
+
+  return doc;
+}
+
+export type GuestQuoteLabels = {
+  title: string;
+  date: string;
+  reference: string;
+  product: string;
+  quantity: string;
+  totalExclVat: string;
+  vat: string;
+  totalInclVat: string;
+  note: string;
+  settings: SettingsLabels;
+};
+
+export type GuestQuoteProduct = {
+  id: string;
+  unit_price?: number | null;
+  total_price?: number | null;
+  description: string;
+  reference?: string | null;
+  image?: string | null;
+};
+
+/**
+ * Estimate for visitors and non-PRO customers. Deliberately neutral: no issuer,
+ * customer or legal details, only the configuration, the products and the prices.
+ */
+export function buildGuestQuotePdf({
+  packName,
+  settings,
+  products,
+  quantities,
+  labels,
+  images,
+  locale,
+}: {
+  packName: string;
+  settings: QuotePackSettings;
+  products: GuestQuoteProduct[];
+  quantities: Record<string, number>;
+  labels: GuestQuoteLabels;
+  images: QuoteImages;
+  locale: string;
+}) {
+  const doc = new jsPDF();
+  const pageWidth = doc.internal.pageSize.getWidth();
+  const rightX = pageWidth - M;
+
+  /* Header */
+  const logoHeight = 58 / LOGO_RATIO;
+  const titleY = 12 + logoHeight + 9;
+  const bandHeight = titleY + 8;
+  doc.setFillColor(...BAND);
+  doc.rect(0, 0, pageWidth, bandHeight, "F");
+  doc.setFillColor(...ORANGE);
+  doc.rect(0, 0, pageWidth, 1.8, "F");
+
+  if (images.logo) {
+    doc.addImage(images.logo, "PNG", M, 12, 58, logoHeight);
+  } else {
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(20);
+    doc.setTextColor(...INK);
+    doc.text("PexxaFloor", M, 19);
+  }
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(13);
+  doc.setTextColor(...ORANGE);
+  doc.text(pdfText(labels.title), M, titleY);
+
+  doc.setFontSize(10);
+  labelValueRight(doc, labels.date, new Date().toLocaleDateString(`${locale}-BE`), rightX, 17);
+
+  /* Configuration */
+  const sectionBottom = drawPackSection(doc, {
+    top: bandHeight + 12,
+    settings,
+    packName,
+    packPhoto: images.packPhoto,
+    labels: labels.settings,
+  });
+
+  /* Products */
+  const imageByRow = products.map((product) => product.image);
+  autoTable(doc, {
+    startY: sectionBottom + 9,
+    head: [["", pdfText(labels.reference), pdfText(labels.product), pdfText(labels.quantity)]],
+    body: products.map((product) => [
+      "",
+      pdfText(product.reference || "-"),
+      pdfText(product.description),
+      String(quantities[product.id] ?? 1),
+    ]),
+    bodyStyles: { minCellHeight: THUMB_MM + 3, valign: "middle", textColor: INK },
+    didDrawCell: (data) => {
+      if (data.section !== "body" || data.column.index !== 0) return;
+      const url = imageByRow[data.row.index];
+      const image = url ? images.thumbnails.get(url) : undefined;
+      if (!image) return;
+      doc.addImage(
+        image,
+        "JPEG",
+        data.cell.x + (data.cell.width - THUMB_MM) / 2,
+        data.cell.y + (data.cell.height - THUMB_MM) / 2,
+        THUMB_MM,
+        THUMB_MM
+      );
+    },
+    margin: { left: M, right: M, bottom: 24, top: 16 },
+    styles: { fontSize: 8.5, cellPadding: 3, font: "helvetica", lineColor: LINE, lineWidth: 0.2 },
+    headStyles: { fillColor: INK, textColor: [255, 255, 255], fontStyle: "bold" },
+    alternateRowStyles: { fillColor: [249, 250, 251] },
+    columnStyles: {
+      0: { cellWidth: THUMB_MM + 3 },
+      1: { cellWidth: 32 },
+      2: { cellWidth: "auto" },
+      3: { halign: "center", cellWidth: 22 },
+    },
+  });
+
+  /* Totals + note */
+  const totals = estimateTotals(products, quantities);
+  const box = drawTotalsBox(
+    doc,
+    [
+      [labels.totalExclVat, euroCents(totals.exclVatCents)],
+      [labels.vat, euroCents(totals.vatCents)],
+    ],
+    [labels.totalInclVat, euroCents(totals.inclVatCents)]
+  );
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(8);
+  doc.setTextColor(...SOFT);
+  const note = doc.splitTextToSize(pdfText(labels.note), box.x - M - 8) as string[];
+  doc.text(note, M, box.y + 6, { lineHeightFactor: 1.45 });
+
+  /* Page numbers only (no issuer details on an estimate) */
   const pageCount = doc.getNumberOfPages();
-  for (let page = 1; page <= pageCount; page += 1) {
-    doc.setPage(page);
-    doc.setDrawColor(...LINE);
-    doc.setLineWidth(0.25);
-    doc.line(M, pageHeight - 24, rightX, pageHeight - 24);
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(7);
-    doc.setTextColor(...SOFT);
-    footerLines.forEach((line, index) => {
-      doc.text(pdfText(line), pageWidth / 2, pageHeight - 18 + index * 4.5, { align: "center" });
-    });
-    if (pageCount > 1) doc.text(`${page} / ${pageCount}`, rightX, pageHeight - 18, { align: "right" });
+  if (pageCount > 1) {
+    const pageHeight = doc.internal.pageSize.getHeight();
+    for (let page = 1; page <= pageCount; page += 1) {
+      doc.setPage(page);
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(7);
+      doc.setTextColor(...SOFT);
+      doc.text(`${page} / ${pageCount}`, rightX, pageHeight - 12, { align: "right" });
+    }
   }
 
   return doc;

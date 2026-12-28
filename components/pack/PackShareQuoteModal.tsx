@@ -1,18 +1,16 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import jsPDF from "jspdf";
-import autoTable from "jspdf-autotable";
 import { ArrowLeft, ArrowRight, Briefcase, Share2, UserRound, X } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import type { PackQuoteDraft } from "@/context/QuoteContext";
-import { sanitizeForPDF as s } from "@/utils/sanitize";
 import { useStoreData } from "@/context/StoreDataProvider";
 import {
+  buildGuestQuotePdf,
   buildQuotePdf,
-  LOGO_RATIO,
+  estimateTotals,
+  quoteTotals,
   PACK_PHOTO_RATIO,
-  THUMB_MM,
   type QuotePricing,
 } from "@/lib/quotes/quotePdf";
 
@@ -29,13 +27,6 @@ type Props = {
   onClose: () => void;
 };
 
-type GuestPdfLabels = {
-  title: string;
-  product: string;
-  quantity: string;
-  totalExclVat: string;
-  totalInclVat: string;
-};
 
 const LOGO_URL = "/images/pexxafloor-logo.png"; // jsPDF cannot embed SVG; 2400 x 415 px
 
@@ -118,19 +109,6 @@ function loadPackPhoto(url: string, widthPx = 864): Promise<string | null> {
   });
 }
 
-/** Draws the product thumbnail in the first table column. */
-function drawThumbnailCell(doc: jsPDF, images: Map<string, string>, imageByRow: (string | null | undefined)[]) {
-  return (data: { section: string; column: { index: number }; row: { index: number }; cell: { x: number; y: number; width: number; height: number } }) => {
-    if (data.section !== "body" || data.column.index !== 0) return;
-    const url = imageByRow[data.row.index];
-    const image = url ? images.get(url) : undefined;
-    if (!image) return;
-    const x = data.cell.x + (data.cell.width - THUMB_MM) / 2;
-    const y = data.cell.y + (data.cell.height - THUMB_MM) / 2;
-    doc.addImage(image, "JPEG", x, y, THUMB_MM, THUMB_MM);
-  };
-}
-
 function formatPrice(value: number) {
   return new Intl.NumberFormat("fr-BE", {
     minimumFractionDigits: 2,
@@ -151,81 +129,11 @@ async function loadPexxaLogo() {
   });
 }
 
-async function buildGuestQuotePdf(
-  draft: PackQuoteDraft,
-  labels: GuestPdfLabels
-) {
-  const doc = new jsPDF();
-  const pageWidth = doc.internal.pageSize.getWidth();
-  const [logo, images] = await Promise.all([
-    loadPexxaLogo(),
-    loadImages(draft.products.map((product) => product.image)),
-  ]);
-
-  // The neutral estimate deliberately contains no issuer, customer or legal data.
-  const logoWidth = 80;
-  doc.addImage(logo, "PNG", (pageWidth - logoWidth) / 2, 14, logoWidth, logoWidth / LOGO_RATIO);
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(17);
-  doc.setTextColor(17, 24, 39);
-  doc.text(s(labels.title), pageWidth / 2, 44, { align: "center" });
-
-  const lines = draft.products.map((product) => [
-    "",
-    s(product.description),
-    s(String(draft.quantities[product.id] ?? 1)),
-  ]);
-
-  autoTable(doc, {
-    startY: 54,
-    head: [["", s(labels.product), s(labels.quantity)]],
-    body: lines,
-    bodyStyles: { minCellHeight: THUMB_MM + 3, valign: "middle" },
-    didDrawCell: drawThumbnailCell(doc, images, draft.products.map((product) => product.image)),
-    margin: { left: 18, right: 18, bottom: 18 },
-    styles: {
-      fontSize: 9,
-      cellPadding: 3.5,
-      font: "helvetica",
-      lineColor: [229, 231, 235],
-      lineWidth: 0.2,
-    },
-    headStyles: {
-      fillColor: [17, 24, 39],
-      textColor: [255, 255, 255],
-      fontStyle: "bold",
-    },
-    alternateRowStyles: { fillColor: [249, 250, 251] },
-    columnStyles: {
-      0: { cellWidth: THUMB_MM + 3 },
-      1: { cellWidth: "auto" },
-      2: { halign: "center", cellWidth: 28 },
-    },
-  });
-
-  const totalHTVA = Number(draft.total || 0);
-  const totalTVAC = totalHTVA * 1.21;
-  const finalY = (doc as any).lastAutoTable.finalY + 12;
-  const rightX = pageWidth - 18;
-
-  doc.setFillColor(249, 250, 251);
-  doc.roundedRect(pageWidth - 92, finalY - 7, 74, 26, 3, 3, "F");
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(11);
-  doc.setTextColor(17, 24, 39);
-  doc.text(s(`${labels.totalExclVat} : ${formatPrice(totalHTVA)} EUR`), rightX, finalY, {
-    align: "right",
-  });
-  doc.text(s(`${labels.totalInclVat} : ${formatPrice(totalTVAC)} EUR`), rightX, finalY + 8, {
-    align: "right",
-  });
-
-  return doc;
-}
-
 export function PackShareQuoteModal({ open, draft, isPro, quoteDate, onClose }: Props) {
   const t = useTranslations("QuoteShare");
-  const { getPackImage } = useStoreData();
+  const tPdf = useTranslations("QuoteShare.pdf");
+  const locale = useLocale();
+  const { getPackImage, getPackName } = useStoreData();
 
   // Native share sheet with the PDF (phones, Safari...); where the device cannot share files, download it
   const sharePdf = async () => {
@@ -313,21 +221,20 @@ export function PackShareQuoteModal({ open, draft, isPro, quoteDate, onClose }: 
     };
   }, [open, draft, isPro, t]);
 
-  const customerTotalAfterDiscount = useMemo(() => {
-    if (!pricing) return 0;
-    const additionalItemsTotal = pricing.lines
-      .filter((line) => line.id.startsWith("additional-item:"))
-      .reduce((sum, line) => sum + line.customerTotal, 0);
-    return (
-      (pricing.customerTotal - additionalItemsTotal) *
-        (1 - customerDiscount / 100) +
-      additionalItemsTotal
-    );
-  }, [pricing, customerDiscount]);
-
-  const marginAfterDiscount = pricing
-    ? customerTotalAfterDiscount - pricing.proTotal
-    : 0;
+  // Same totals as printed on the PDFs (cart rule: sum of the lines, rounded per unit)
+  const customerTotalAfterDiscount = useMemo(
+    () => (pricing ? quoteTotals(pricing, "customer", customerDiscount).exclVatCents / 100 : 0),
+    [pricing, customerDiscount]
+  );
+  const proTotalExclVat = useMemo(
+    () => (pricing ? quoteTotals(pricing, "pro").exclVatCents / 100 : 0),
+    [pricing]
+  );
+  const marginAfterDiscount = pricing ? customerTotalAfterDiscount - proTotalExclVat : 0;
+  const estimateInclVat = useMemo(
+    () => estimateTotals(draft.products, draft.quantities).inclVatCents / 100,
+    [draft]
+  );
 
   const buildProQuotePdf = async (pricing: SharePricing, mode: "pro" | "customer") => {
     const packImage = getPackImage(draft.slug);
@@ -346,16 +253,47 @@ export function PackShareQuoteModal({ open, draft, isPro, quoteDate, onClose }: 
     });
   };
 
+  const buildEstimatePdf = async () => {
+    const packImage = getPackImage(draft.slug);
+    const [logo, packPhoto, thumbnails] = await Promise.all([
+      loadPexxaLogo().catch(() => null),
+      packImage ? loadPackPhoto(packImage) : Promise.resolve(null),
+      loadImages(draft.products.map((product) => product.image)),
+    ]);
+    return buildGuestQuotePdf({
+      packName: getPackName(draft.slug, locale),
+      settings: draft,
+      products: draft.products,
+      quantities: draft.quantities,
+      images: { logo, packPhoto, thumbnails },
+      locale,
+      labels: {
+        title: t("guestDocumentTitle"),
+        date: tPdf("date"),
+        reference: tPdf("reference"),
+        product: t("product"),
+        quantity: t("quantity"),
+        totalExclVat: t("totalExclVat"),
+        vat: tPdf("vat"),
+        totalInclVat: t("totalInclVat"),
+        note: tPdf("note"),
+        settings: {
+          heading: tPdf("settings"),
+          step: tPdf("step"),
+          pipe: tPdf("pipe"),
+          clips: tPdf("clips"),
+          insulation: tPdf("insulation"),
+          surface: tPdf("surface"),
+          pipeEstimate: (length, circuits) => tPdf("pipeEstimate", { length, circuits }),
+        },
+      },
+    });
+  };
+
   const handlePreview = async (mode: ShareMode) => {
     try {
       const doc = mode === "guest"
-        ? await buildGuestQuotePdf(draft, {
-            title: t("guestDocumentTitle"),
-            product: t("product"),
-            quantity: t("quantity"),
-            totalExclVat: t("totalExclVat"),
-            totalInclVat: t("totalInclVat"),
-          })
+        ? await buildEstimatePdf()
         : pricing
           ? await buildProQuotePdf(pricing, mode)
           : null;
@@ -537,7 +475,7 @@ export function PackShareQuoteModal({ open, draft, isPro, quoteDate, onClose }: 
                 <dl className="mt-auto pt-4 text-sm">
                   <div className="flex justify-between gap-2">
                     <dt className="text-gray-600">{t("totalExclVat")}</dt>
-                    <dd className="font-semibold tabular-nums text-gray-900">{formatPrice(pricing.proTotal)} €</dd>
+                    <dd className="font-semibold tabular-nums text-gray-900">{formatPrice(proTotalExclVat)} €</dd>
                   </div>
                 </dl>
 
@@ -565,7 +503,7 @@ export function PackShareQuoteModal({ open, draft, isPro, quoteDate, onClose }: 
                 {t("previewGuest")}
               </span>
               <span className="mt-2 block text-sm text-gray-600">
-                {t("totalInclVat")} : {formatPrice(draft.total * 1.21)} €
+                {t("totalInclVat")} : {formatPrice(estimateInclVat)} €
               </span>
             </button>
           </div>

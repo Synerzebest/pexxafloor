@@ -226,7 +226,7 @@
       "statuses": { "pending": "Pending", "inReview": "Under review", "verified": "Verified", "rejected": "Rejected", "suspended": "Suspended", "revision": "Needs revision" },
       "messages": { "active": "Your professional account is active 🎉", "pending": "Your application is awaiting approval.", "rejected": "Your application was rejected." }
     },
-    "QuoteShare": { "infoDate": "Date", "infoProject": "Project", "infoCustomer": "Customer", "title": "Share this quote", "description": "Choose who the quote is for.", "guestTitle": "Create an estimate", "guestDescription": "Generate a neutral quote to estimate the price of your pack.", "guestDocumentTitle": "Your pack estimate", "previewGuest": "Preview estimated quote", "preparing": "Preparing amounts…", "prepareError": "Unable to prepare the quote for sharing.", "previewError": "Unable to generate the PDF preview.", "customerDiscount": "Discount given to the customer", "product": "Product", "quantity": "Quantity", "totalExclVat": "Total excl. VAT", "totalInclVat": "Total incl. VAT", "estimatedProfit": "Estimated profit excl. VAT", "previewProTitle": "PRO quote preview", "previewCustomerTitle": "Customer quote preview", "previewGuestTitle": "Estimated quote preview", "previewDescription": "Review the document before downloading it.", "previewFrameTitle": "PDF quote preview", "back": "Back to selection", "download": "Download PDF", "share": "Share", "choiceQuestion": "Who is this quote for?", "customerCardTitle": "For your customer", "customerCardBadge": "Send to the customer", "customerCardText": "Retail prices, with the discount you give them. Your purchase prices are not shown.", "proCardTitle": "For you", "proCardBadge": "Internal use", "proCardText": "Your PRO purchase prices, for your records. Do not send it to your customer.", "previewAction": "See the preview", "customerDiscountScope": "PexxaFloor supplies only" },
+    "QuoteShare": { "infoDate": "Date", "infoProject": "Project", "infoCustomer": "Customer", "title": "Share this quote", "description": "Choose who the quote is for.", "guestTitle": "Create an estimate", "guestDescription": "Generate a neutral quote to estimate the price of your pack.", "guestDocumentTitle": "Your pack estimate", "previewGuest": "Preview estimated quote", "preparing": "Preparing amounts…", "prepareError": "Unable to prepare the quote for sharing.", "previewError": "Unable to generate the PDF preview.", "customerDiscount": "Discount given to the customer", "product": "Product", "quantity": "Quantity", "totalExclVat": "Total excl. VAT", "totalInclVat": "Total incl. VAT", "estimatedProfit": "Estimated profit excl. VAT", "previewProTitle": "PRO quote preview", "previewCustomerTitle": "Customer quote preview", "previewGuestTitle": "Estimated quote preview", "previewDescription": "Review the document before downloading it.", "previewFrameTitle": "PDF quote preview", "back": "Back to selection", "download": "Download PDF", "share": "Share", "choiceQuestion": "Who is this quote for?", "customerCardTitle": "For your customer", "customerCardBadge": "Send to the customer", "customerCardText": "Retail prices, with the discount you give them. Your purchase prices are not shown.", "proCardTitle": "For you", "proCardBadge": "Internal use", "proCardText": "Your PRO purchase prices, for your records. Do not send it to your customer.", "previewAction": "See the preview", "customerDiscountScope": "PexxaFloor supplies only", "pdf": {"date": "Date", "reference": "Reference", "vat": "VAT 21%", "note": "Indicative, non-binding estimate based on the selected configuration. Up-to-date price and ordering at www.pexxafloor.be.", "settings": "Pack settings", "step": "Pipe spacing", "pipe": "Pipe type", "clips": "Clip height", "insulation": "Mat insulation", "surface": "Surface to heat", "pipeEstimate": "Estimated pipe length: {length} m  -  Circuits: {circuits}"} },
     "Home": {
       "trust": {
         "ariaLabel": "Our commitments",
@@ -402,7 +402,7 @@
     "CookieConsent": {
       "title": "Your privacy, made simple", "description": "We use technologies required for the website to work. With your permission, Google Maps can also help you enter your address.", "learnMore": "Learn more", "accept": "Accept all", "reject": "Reject all", "customize": "Customise", "settingsTitle": "Privacy preferences", "settingsDescription": "Choose optional services freely. Refusing does not prevent use of the store, basket or payment.", "necessaryTitle": "Strictly necessary", "necessaryDescription": "Secure login, basket, language and essential technical protection.", "alwaysActive": "Always active", "externalTitle": "External services", "externalDescription": "Allows Google Maps Places to suggest addresses. Technical data and entered searches may be sent to Google.", "save": "Save my choices", "close": "Close"
     },
-    "Login": { 
+    "Login": { "capsLock": "Caps Lock is on", "loading": "Signing in…", 
       "title": "Sign in", 
       "subtitle": "Smart underfloor heating by PexxaFloor",
       "email": "Email",
@@ -425,27 +425,7 @@
       "show": "Show password",
       "hide": "Hide password"
     },
-    "PasswordRecovery": {
-      "requestTitle": "Forgot your password",
-      "requestDescription": "Enter your email address to receive a secure link for choosing a new password.",
-      "email": "Email address",
-      "sendLink": "Send reset link",
-      "sending": "Sending…",
-      "requestSuccess": "If an account matches this email, you will receive a link to reset your password.",
-      "requestError": "Unable to send the email right now. Please try again.",
-      "backToLogin": "Back to sign in",
-      "updateTitle": "New password",
-      "updateDescription": "Choose a new password containing at least 8 characters.",
-      "newPassword": "New password",
-      "confirmPassword": "Confirm password",
-      "updatePassword": "Update password",
-      "updating": "Updating…",
-      "passwordTooShort": "The password must contain at least 8 characters.",
-      "passwordMismatch": "The passwords do not match.",
-      "updateError": "Unable to update the password. Request a new link.",
-      "invalidLink": "This link is invalid or has expired.",
-      "requestAnotherLink": "Request another link"
-    },
+    "PasswordRecovery": {"requestTitle": "Forgot your password", "requestDescription": "Enter your email address: we will send you a secure link to choose a new password.", "email": "Email address", "sendLink": "Send reset link", "sending": "Sending…", "requestSuccess": "If an account matches this email, you will receive a link to reset your password.", "requestError": "Unable to send the email right now. Please try again.", "backToLogin": "Back to sign in", "updateTitle": "New password", "updateDescription": "Choose a new password for your account.", "newPassword": "New password", "confirmPassword": "Confirm password", "updatePassword": "Update password", "updating": "Updating…", "passwordTooShort": "The password must contain at least 8 characters.", "passwordMismatch": "The passwords do not match.", "updateError": "Unable to update the password. Request a new link.", "invalidLink": "This link is invalid or has expired.", "requestAnotherLink": "Request another link", "steps": ["Get the link by email", "Choose a new password", "Sign in again"], "sentTitle": "Check your inbox", "sentText": "If an account exists for <email></email>, a link to reset your password has just been sent to it.", "sentTips": ["Remember to check your junk (spam) folder.", "Preferably open the link on this device.", "The link only works once: use the most recent one."], "resend": "Resend the link", "resendIn": "Resend in {seconds}s", "resent": "A new link has just been sent.", "changeEmail": "Use another address", "rateLimited": "Too many requests in a short time. Please wait a minute and try again.", "forAccount": "Account: <email></email>", "strength": ["Too short", "Weak", "Fair", "Strong", "Excellent"], "rules": ["At least 8 characters", "Upper and lower case", "At least one number", "A special character"], "passwordsMatch": "Passwords match", "capsLock": "Caps Lock is on", "samePassword": "The new password must be different from the old one.", "weakPassword": "This password is too weak. Please choose a stronger one.", "successTitle": "Password updated", "successText": "Redirecting to sign in…", "invalidTitle": "Link expired or invalid", "invalidText": "This reset link can no longer be used. Request a new one, it only takes a few seconds.", "invalidReasons": ["The link has already been used or has expired.", "A more recent link has been requested since.", "The link was not copied completely from the email."]},
     "Signup": {
       "fields": {
         "emailInvalid": "Invalid email address.",

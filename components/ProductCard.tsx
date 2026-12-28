@@ -1,5 +1,6 @@
 "use client";
 
+import { toCents, unitInclVatCents } from "@/lib/pricing/vat";
 import Link from "next/link";
 import Image from "next/image";
 import { Product } from "@/types/ProductType";
@@ -45,7 +46,6 @@ export default function ProductCard({
     product.product_images?.[0]?.image_url ?? "/images/placeholder.png";
 
   // ---------------- PRIX ----------------
-  const TVA = 1.21;
 
   const priceBrutHTVA = Number(product.price) || 0;
 
@@ -68,10 +68,11 @@ export default function ProductCard({
 
   const priceNetHTVA =
     discount > 0
-      ? priceBrutHTVA * (1 - discount / 100)
+      ? toCents(priceBrutHTVA * (1 - discount / 100)) / 100
       : priceBrutHTVA;
 
-  const priceBrutTVAC = priceBrutHTVA * TVA;
+  // Same rounding as the cart: unit HTVA to the cent, then VAT on it
+  const priceBrutTVAC = unitInclVatCents(priceBrutHTVA) / 100;
 
   const hasProDiscount = showProPrices && discount > 0;
 

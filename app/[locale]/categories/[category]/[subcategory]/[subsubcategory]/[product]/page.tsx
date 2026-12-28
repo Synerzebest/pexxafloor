@@ -1,4 +1,5 @@
 import JsonLd from "@/components/seo/JsonLd";
+import { toCents, unitInclVatCents } from "@/lib/pricing/vat";
 import { productMetadata, productStructuredData } from "@/lib/seo/product";
 export async function generateMetadata({ params }: { params: ProductRouteParams }) {
   return productMetadata(await params);
@@ -153,7 +154,6 @@ if (prod.subcategory.category.slug !== category) {
     ];
 
   // PRIX
-  const TVA = 1.21;
   const categoryDiscount = prod.subcategory.category.discount ?? 0;
   let effectiveProDiscount = Number(categoryDiscount || 0);
   if (isPro && user) {
@@ -171,10 +171,11 @@ if (prod.subcategory.category.slug !== category) {
 
   const priceNetHTVA =
     discount > 0
-      ? priceBrutHTVA * (1 - discount / 100)
+      ? toCents(priceBrutHTVA * (1 - discount / 100)) / 100
       : priceBrutHTVA;
 
-  const priceBrutTVAC = priceBrutHTVA * TVA;
+  // Same rounding as the cart: unit HTVA to the cent, then VAT on it
+  const priceBrutTVAC = unitInclVatCents(priceBrutHTVA) / 100;
   const showProPrices = isPro; 
 
   const formatPrice = (value: number) =>
