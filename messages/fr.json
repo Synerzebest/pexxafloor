@@ -596,12 +596,7 @@
         "button": "Devenir Pro"
       }
     },
-    "Success": {
-      "payment_successfull": "Paiement réussi",
-      "payment_informations": "Merci pour votre achat! Votre commande a été enregistrée. Vous pouvez la retrouver sur votre page profil.",
-      "check_order": "Voir ma commande",
-      "back_home": "Retour à l'accueil"
-    },
+    "Success": {"payment_successfull": "Paiement réussi", "payment_informations": "Merci pour votre achat! Votre commande a été enregistrée. Vous pouvez la retrouver sur votre page profil.", "check_order": "Suivre ma commande", "back_home": "Retour à l'accueil", "eyebrow": "Paiement réussi", "title": "Merci, votre commande est confirmée !", "text": "Nous avons bien reçu votre paiement. Notre équipe vérifie votre commande et vous tient informé à chaque étape.", "emailSent": "Confirmation envoyée à <email></email>", "summaryTitle": "Récapitulatif", "loading": "Chargement de la commande", "pending": "Votre paiement est bien reçu. Le détail de la commande s’affichera dans votre espace client d’ici quelques instants.", "totalPaid": "Total payé", "nextTitle": "Et maintenant ?", "continueShopping": "Continuer mes achats", "steps": {"received": {"title": "Commande reçue", "text": "Nous vérifions votre commande."}, "preparing": {"title": "Préparation", "text": "Vos articles sont rassemblés et emballés."}, "delivering": {"title": "Livraison", "text": "Vous êtes prévenu par e-mail au départ du colis."}, "delivered": {"title": "Livrée", "text": "Il ne reste plus qu’à poser votre chauffage !"}}},
     "AddToBasketButton": {
       "quantity": "Quantité",
       "decrease": "Diminuer la quantité",

@@ -596,12 +596,7 @@
         "button": "Pro klant worden"
       }
     },
-    "Success": {
-      "payment_successfull": "Succesvolle betaling",
-      "payment_informations": "Bedankt voor uw aankoop! Uw bestelling is geregistreerd. U vindt deze op uw profielpagina.",
-      "check_order": "Mijn bestelling zien",
-      "back_home": "Terug home"
-    },
+    "Success": {"payment_successfull": "Succesvolle betaling", "payment_informations": "Bedankt voor uw aankoop! Uw bestelling is geregistreerd. U vindt deze op uw profielpagina.", "check_order": "Mijn bestelling volgen", "back_home": "Terug home", "eyebrow": "Betaling geslaagd", "title": "Bedankt, uw bestelling is bevestigd!", "text": "We hebben uw betaling goed ontvangen. Ons team controleert uw bestelling en houdt u bij elke stap op de hoogte.", "emailSent": "Bevestiging verzonden naar <email></email>", "summaryTitle": "Overzicht", "loading": "Bestelling laden", "pending": "Uw betaling is goed ontvangen. De details van de bestelling verschijnen binnen enkele ogenblikken in uw klantenzone.", "totalPaid": "Totaal betaald", "nextTitle": "Wat nu?", "continueShopping": "Verder winkelen", "steps": {"received": {"title": "Bestelling ontvangen", "text": "We controleren uw bestelling."}, "preparing": {"title": "Voorbereiding", "text": "Uw artikelen worden verzameld en ingepakt."}, "delivering": {"title": "Levering", "text": "U krijgt een e-mail zodra het pakket vertrekt."}, "delivered": {"title": "Geleverd", "text": "Nu enkel nog uw verwarming plaatsen!"}}},
     "AddToBasketButton": {
       "quantity": "Aantal",
       "decrease": "Aantal verlagen",

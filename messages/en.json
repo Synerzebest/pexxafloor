@@ -596,12 +596,7 @@
         "button": "Apply now"
       }
     },
-    "Success": {
-      "payment_successfull": "Successfull payment",
-      "payment_informations": "Thank you for your purchase! Your order has been registered. You can find it in your profile.",
-      "check_order": "Check my order",
-      "back_home": "Back home"
-    },
+    "Success": {"payment_successfull": "Successfull payment", "payment_informations": "Thank you for your purchase! Your order has been registered. You can find it in your profile.", "check_order": "Track my order", "back_home": "Back home", "eyebrow": "Payment successful", "title": "Thank you, your order is confirmed!", "text": "We have received your payment. Our team is reviewing your order and will keep you posted at every step.", "emailSent": "Confirmation sent to <email></email>", "summaryTitle": "Summary", "loading": "Loading the order", "pending": "Your payment has been received. The order details will appear in your account in a few moments.", "totalPaid": "Total paid", "nextTitle": "What happens next?", "continueShopping": "Continue shopping", "steps": {"received": {"title": "Order received", "text": "We are reviewing your order."}, "preparing": {"title": "Preparation", "text": "Your items are gathered and packed."}, "delivering": {"title": "Delivery", "text": "You get an email when the parcel leaves."}, "delivered": {"title": "Delivered", "text": "All that is left is to install your heating!"}}},
     "AddToBasketButton": {
       "quantity": "Quantity",
       "decrease": "Decrease quantity",

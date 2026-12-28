@@ -414,7 +414,8 @@ export async function POST(req: Request) {
         credit_reservation_id: creditReservationId || "",
         credit_cents: String(creditAmountCents),
       },
-      success_url: `${process.env.NEXT_PUBLIC_URL}/${locale}/success`,
+      // {CHECKOUT_SESSION_ID} is filled in by Stripe: the confirmation page shows that order
+      success_url: `${process.env.NEXT_PUBLIC_URL}/${locale}/success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${process.env.NEXT_PUBLIC_URL}/${locale}/cart`,
     });
 
