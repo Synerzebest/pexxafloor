@@ -693,57 +693,7 @@
       "subtitle": "Découvrez l’ensemble de nos solutions de chauffage au sol et accessoires.",
       "productCount": "{count, plural, =0 {Aucun produit} one {# produit} other {# produits}}"
     },
-    "Cart": {
-      "summaryTitle": "Récapitulatif",
-      "articleCount": "{count, plural, one {# article} other {# articles}}",
-      "securePayment": "Paiement sécurisé via Stripe",
-      "deliveryAddressTitle": "Adresse de livraison",
-      "placeholderStreet": "ex: Rue de la Loi 16, 1000 Bruxelles",
-      "placeholderZip": "ex: 1000",
-      "placeholderCity": "ex: Bruxelles",
-      "placeholderCountry": "ex: Belgique",
-      "grossTotalExclVat": "Total brut HTVA",
-      "proDiscountExclVat": "Remise pro HTVA",
-      "netTotalExclVat": "Total net HTVA",
-      "creditLine": "Crédit appliqué",
-      "errors": {
-        "address": "Veuillez compléter l’adresse de livraison avant de continuer.",
-        "clientName": "Veuillez indiquer le nom du client ou de l’entreprise.",
-        "checkout": "Impossible de préparer le paiement. Veuillez réessayer.",
-        "deleteAddress": "Impossible de supprimer cette adresse."
-      },
-      "empty": {
-        "title": "Votre panier vous attend",
-        "description": "Découvrez nos produits pour chauffage au sol ou composez directement un pack adapté à votre surface.",
-        "browse": "Découvrir les produits",
-        "calculate": "Calculer mon pack"
-      },
-      "myCart":"Mon panier",
-      "remove": "Retirer",
-      "editPack": "Modifier ce pack",
-      "layout": {
-        "title":"Plan de calepinage personnalisé"
-      },
-      "fullAddress": "Adresse de livraison",
-      "addressAutocompleteDisabled": "La saisie automatique Google est désactivée selon vos préférences.",
-      "enableAddressAutocomplete": "L’autoriser",
-      "zipCode": "Code postal",
-      "city": "Ville",
-      "country": "Pays",
-      "totalExclVat": "Total HTVA",
-      "totalInclVat": "Total TVAC",
-      "savedAddresses": "Vos adresses de livraison enregistrées",
-      "newAddress": "Utiliser une nouvelle adresse",
-      "savedAddressesHint": "Sélectionnez une ancienne adresse ou saisissez-en une nouvelle ci-dessous.",
-      "saveAddress": "Enregistrer cette adresse pour mes prochaines commandes",
-      "saveAddressConsent": "En cochant cette case, vous acceptez que cette adresse soit conservée dans votre compte. Vous pourrez toujours utiliser une autre adresse.",
-      "deleteAddress": "Supprimer",
-      "total": "Total",
-      "payment": "Procéder au paiement",
-      "paymentLoading": "Préparation du paiement…",
-      "loginRequired": "Connectez-vous pour valider votre panier et procéder au paiement.",
-      "loginToCheckout": "Se connecter pour continuer"
-    },
+    "Cart": {"summaryTitle": "Récapitulatif", "articleCount": "{count, plural, one {# article} other {# articles}}", "securePayment": "Paiement sécurisé via Stripe", "deliveryAddressTitle": "Adresse de livraison", "placeholderStreet": "ex: Rue de la Loi 16, 1000 Bruxelles", "placeholderZip": "ex: 1000", "placeholderCity": "ex: Bruxelles", "placeholderCountry": "ex: Belgique", "grossTotalExclVat": "Total brut HTVA", "proDiscountExclVat": "Remise pro HTVA", "netTotalExclVat": "Total net HTVA", "creditLine": "Crédit appliqué", "errors": {"address": "Veuillez compléter l’adresse de livraison avant de continuer.", "clientName": "Veuillez indiquer le nom du client ou de l’entreprise.", "checkout": "Impossible de préparer le paiement. Veuillez réessayer.", "deleteAddress": "Impossible de supprimer cette adresse."}, "empty": {"title": "Votre panier vous attend", "description": "Découvrez nos produits pour chauffage au sol ou composez directement un pack adapté à votre surface.", "browse": "Découvrir les produits", "calculate": "Calculer mon pack"}, "myCart": "Mon panier", "remove": "Retirer", "editPack": "Modifier ce pack", "layout": {"title": "Plan de calepinage personnalisé"}, "fullAddress": "Adresse de livraison", "addressAutocompleteDisabled": "La saisie automatique Google est désactivée selon vos préférences.", "enableAddressAutocomplete": "L’autoriser", "zipCode": "Code postal", "city": "Ville", "country": "Pays", "totalExclVat": "Total HTVA", "totalInclVat": "Total TVAC", "savedAddresses": "Vos adresses de livraison enregistrées", "newAddress": "Utiliser une nouvelle adresse", "savedAddressesHint": "Sélectionnez une ancienne adresse ou saisissez-en une nouvelle ci-dessous.", "saveAddress": "Enregistrer cette adresse pour mes prochaines commandes", "saveAddressConsent": "En cochant cette case, vous acceptez que cette adresse soit conservée dans votre compte. Vous pourrez toujours utiliser une autre adresse.", "deleteAddress": "Supprimer", "total": "Total", "payment": "Procéder au paiement", "paymentLoading": "Préparation du paiement…", "loginRequired": "Connectez-vous pour valider votre panier et procéder au paiement.", "loginToCheckout": "Se connecter pour continuer", "removed": "Article retiré du panier", "undo": "Annuler", "continueShopping": "Continuer mes achats", "spacing": "Pas {value} cm", "steps": {"label": "Étapes de la commande", "cart": "Panier", "delivery": "Livraison", "payment": "Paiement"}, "addressComplete": "Adresse complète", "addressMissing": "Complétez l’adresse de livraison pour payer", "vatLine": "TVA 21 %", "reassurance": {"delivery": "Livraison partout en Belgique", "withdrawal": "14 jours pour changer d’avis"}},
     "PackConfig": {
       "settings": "Paramètres du pack",
       "step": {

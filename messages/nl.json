@@ -693,57 +693,7 @@
       "subtitle": "Ontdek al onze oplossingen en accessoires voor vloerverwarming.",
       "productCount": "{count, plural, =0 {Geen producten} one {# product} other {# producten}}"
     },
-    "Cart": {
-      "summaryTitle": "Overzicht",
-      "articleCount": "{count, plural, one {# artikel} other {# artikelen}}",
-      "securePayment": "Veilig betalen via Stripe",
-      "deliveryAddressTitle": "Leveringsadres",
-      "placeholderStreet": "bv. Wetstraat 16, 1000 Brussel",
-      "placeholderZip": "bv. 1000",
-      "placeholderCity": "bv. Brussel",
-      "placeholderCountry": "bv. België",
-      "grossTotalExclVat": "Brutototaal excl. btw",
-      "proDiscountExclVat": "Pro-korting excl. btw",
-      "netTotalExclVat": "Nettototaal excl. btw",
-      "creditLine": "Toegepast tegoed",
-      "errors": {
-        "address": "Vul het volledige leveringsadres in voordat u verdergaat.",
-        "clientName": "Vul de naam van de klant of het bedrijf in.",
-        "checkout": "De betaling kan niet worden voorbereid. Probeer het opnieuw.",
-        "deleteAddress": "Dit adres kan niet worden verwijderd."
-      },
-      "empty": {
-        "title": "Uw winkelwagen wacht op uw project",
-        "description": "Ontdek onze vloerverwarmingsoplossingen of stel meteen een pakket samen dat bij uw oppervlakte past.",
-        "browse": "Producten ontdekken",
-        "calculate": "Mijn pakket berekenen"
-      },
-      "myCart": "Mijn winkelwagen",
-      "remove": "Verwijderen",
-      "editPack": "Dit pakket bewerken",
-      "layout": {
-        "title": "Gepersonaliseerd legplan"
-      },
-      "fullAddress": "Afleveradres",
-      "addressAutocompleteDisabled": "Google-adressuggesties zijn uitgeschakeld volgens uw voorkeuren.",
-      "enableAddressAutocomplete": "Toestaan",
-      "zipCode": "Postcode",
-      "city": "Stad",
-      "country": "Land",
-      "totalExclVat": "Totaal excl. btw",
-      "totalInclVat": "Totaal incl. btw",
-      "savedAddresses": "Uw opgeslagen adressen",
-      "newAddress": "Een nieuw adres gebruiken",
-      "savedAddressesHint": "Kies een eerder adres of voer hieronder een nieuw adres in.",
-      "saveAddress": "Dit adres bewaren voor toekomstige bestellingen",
-      "saveAddressConsent": "Door dit vakje aan te vinken, stemt u ermee in dat dit adres in uw account wordt bewaard. U kunt altijd een ander adres gebruiken.",
-      "deleteAddress": "Verwijderen",
-      "total": "Totaal",
-      "payment": "Ga naar betaling",
-      "paymentLoading": "Betaling voorbereiden…",
-      "loginRequired": "Log in om uw winkelwagen te bevestigen en door te gaan naar de betaling.",
-      "loginToCheckout": "Inloggen om verder te gaan"
-    },
+    "Cart": {"summaryTitle": "Overzicht", "articleCount": "{count, plural, one {# artikel} other {# artikelen}}", "securePayment": "Veilig betalen via Stripe", "deliveryAddressTitle": "Leveringsadres", "placeholderStreet": "bv. Wetstraat 16, 1000 Brussel", "placeholderZip": "bv. 1000", "placeholderCity": "bv. Brussel", "placeholderCountry": "bv. België", "grossTotalExclVat": "Brutototaal excl. btw", "proDiscountExclVat": "Pro-korting excl. btw", "netTotalExclVat": "Nettototaal excl. btw", "creditLine": "Toegepast tegoed", "errors": {"address": "Vul het volledige leveringsadres in voordat u verdergaat.", "clientName": "Vul de naam van de klant of het bedrijf in.", "checkout": "De betaling kan niet worden voorbereid. Probeer het opnieuw.", "deleteAddress": "Dit adres kan niet worden verwijderd."}, "empty": {"title": "Uw winkelwagen wacht op uw project", "description": "Ontdek onze vloerverwarmingsoplossingen of stel meteen een pakket samen dat bij uw oppervlakte past.", "browse": "Producten ontdekken", "calculate": "Mijn pakket berekenen"}, "myCart": "Mijn winkelwagen", "remove": "Verwijderen", "editPack": "Dit pakket bewerken", "layout": {"title": "Gepersonaliseerd legplan"}, "fullAddress": "Afleveradres", "addressAutocompleteDisabled": "Google-adressuggesties zijn uitgeschakeld volgens uw voorkeuren.", "enableAddressAutocomplete": "Toestaan", "zipCode": "Postcode", "city": "Stad", "country": "Land", "totalExclVat": "Totaal excl. btw", "totalInclVat": "Totaal incl. btw", "savedAddresses": "Uw opgeslagen adressen", "newAddress": "Een nieuw adres gebruiken", "savedAddressesHint": "Kies een eerder adres of voer hieronder een nieuw adres in.", "saveAddress": "Dit adres bewaren voor toekomstige bestellingen", "saveAddressConsent": "Door dit vakje aan te vinken, stemt u ermee in dat dit adres in uw account wordt bewaard. U kunt altijd een ander adres gebruiken.", "deleteAddress": "Verwijderen", "total": "Totaal", "payment": "Ga naar betaling", "paymentLoading": "Betaling voorbereiden…", "loginRequired": "Log in om uw winkelwagen te bevestigen en door te gaan naar de betaling.", "loginToCheckout": "Inloggen om verder te gaan", "removed": "Artikel verwijderd uit de winkelwagen", "undo": "Ongedaan maken", "continueShopping": "Verder winkelen", "spacing": "Afstand {value} cm", "steps": {"label": "Stappen van de bestelling", "cart": "Winkelwagen", "delivery": "Levering", "payment": "Betaling"}, "addressComplete": "Adres volledig", "addressMissing": "Vul het leveringsadres in om te betalen", "vatLine": "Btw 21 %", "reassurance": {"delivery": "Levering in heel België", "withdrawal": "14 dagen bedenktijd"}},
     "PackConfig": {
       "settings": "Pakketinstellingen",
       "step": {

@@ -6,20 +6,22 @@ import CartItem from "./CartItem";
 export default function CartList({
   items,
   updateQuantity,
-  removeFromCart,
-  t,
-  isPro
-}: any) {
+  onRemove,
+}: {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  items: any[];
+  updateQuantity: (key: string, quantity: number) => void;
+  onRemove: (key: string) => void;
+}) {
   return (
-    <ul className="space-y-5">
-      <AnimatePresence>
-        {items.map((item: any) => (
+    <ul className="divide-y divide-gray-100">
+      <AnimatePresence initial={false}>
+        {items.map((item) => (
           <CartItem
-            key={item.id || item.product_id}
+            key={item.type === "product" ? item.product_id : item.id}
             item={item}
             updateQuantity={updateQuantity}
-            removeFromCart={removeFromCart}
-            t={t}
+            onRemove={onRemove}
           />
         ))}
       </AnimatePresence>

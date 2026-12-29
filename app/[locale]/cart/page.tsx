@@ -8,14 +8,27 @@ import CheckoutSection from "@/components/cart/CheckoutSection";
 import { useCartCheckout } from "@/hooks/useCartCheckout";
 import { useCartPricing } from "@/hooks/useCartPricing";
 import Link from "next/link";
-import { ArrowRight, Calculator, ShoppingBag } from "lucide-react";
+import { ArrowLeft, ArrowRight, Calculator, Check, CreditCard, MapPin, ShoppingBag } from "lucide-react";
+import { toast } from "sonner";
 
 export default function CartPage() {
-  const { items, hydrated, updateQuantity, removeFromCart } = useCart();
+  const { items, hydrated, updateQuantity, removeFromCart, restoreItem } = useCart();
   const { user } = useCartCheckout();
   const { pricedItems, isPro } = useCartPricing(items, user);
   const t = useTranslations("Cart");
   const locale = useLocale();
+
+  // Removing a line can be undone for a few seconds
+  const removeWithUndo = (key: string) => {
+    const index = items.findIndex((item) => (item.type === "product" ? item.product_id : item.id) === key);
+    if (index < 0) return;
+    const removed = items[index];
+    removeFromCart(key);
+    toast(t("removed"), {
+      duration: 5000,
+      action: { label: t("undo"), onClick: () => restoreItem(removed, index) },
+    });
+  };
 
   // Cart not read from localStorage yet: skeleton rather than the "empty cart" message
   if (!hydrated) {
@@ -93,19 +106,51 @@ export default function CartPage() {
     <>
       <Navbar />
 
-      <main className="mx-auto max-w-6xl px-4 pb-24 pt-[calc(var(--navbar-height,4.5rem)+3rem)] sm:px-6">
-        <h1 className="mb-8 text-3xl font-bold">
-          {t("myCart")}
-        </h1>
+      <main className="mx-auto max-w-6xl px-4 pb-24 pt-[calc(var(--navbar-height,4.5rem)+2.5rem)] sm:px-6">
+        <div className="mb-8 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <Link
+              href={`/${locale}/categories`}
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-gray-500 transition hover:text-orange-700"
+            >
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              {t("continueShopping")}
+            </Link>
+            <h1 className="mt-2 flex items-baseline gap-3 text-3xl font-bold tracking-tight text-gray-950 sm:text-4xl">
+              {t("myCart")}
+              <span className="text-base font-medium text-gray-400">{t("articleCount", { count: items.length })}</span>
+            </h1>
+          </div>
+
+          {/* Checkout progress: cart → delivery → payment (Stripe) */}
+          <ol className="flex items-center gap-2 text-xs font-semibold sm:gap-3" aria-label={t("steps.label")}>
+            {[
+              { key: "cart", icon: ShoppingBag },
+              { key: "delivery", icon: MapPin },
+              { key: "payment", icon: CreditCard },
+            ].map(({ key, icon: Icon }, index) => (
+              <li key={key} className="flex items-center gap-2 sm:gap-3">
+                {index > 0 && <span aria-hidden className="h-px w-5 bg-gray-200 sm:w-8" />}
+                <span
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 ${
+                    index === 0
+                      ? "bg-orange-600 text-white shadow-sm shadow-orange-600/20"
+                      : "bg-white text-gray-500 ring-1 ring-inset ring-gray-200"
+                  }`}
+                  aria-current={index === 0 ? "step" : undefined}
+                >
+                  {index === 0 ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : <Icon className="h-3.5 w-3.5" aria-hidden="true" />}
+                  {t(`steps.${key}`)}
+                </span>
+              </li>
+            ))}
+          </ol>
+        </div>
 
         <CheckoutSection items={pricedItems} isPro={isPro}>
-          <CartList
-            items={pricedItems}
-            isPro={isPro}
-            updateQuantity={updateQuantity}
-            removeFromCart={removeFromCart}
-            t={t}
-          />
+          <section className="rounded-3xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
+            <CartList items={pricedItems} updateQuantity={updateQuantity} onRemove={removeWithUndo} />
+          </section>
         </CheckoutSection>
       </main>
 

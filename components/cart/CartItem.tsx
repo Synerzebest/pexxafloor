@@ -1,121 +1,133 @@
 "use client";
 
+import Image from "next/image";
+import Link from "next/link";
+import { motion } from "framer-motion";
+import { Pencil, Trash2 } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import { packInclVatCents } from "@/lib/pricing/pack";
 import { Price } from "@/components/ui/Price";
-import Image from "next/image";
-import { Button, InputNumber } from "antd";
-import { motion } from "framer-motion";
+import QuantityStepper from "@/components/ui/QuantityStepper";
 import { PackContentsPreview } from "@/components/cart/PackContentsPreview";
 import { useStoreData } from "@/context/StoreDataProvider";
-import Link from "next/link";
-import { Edit3, Trash2 } from "lucide-react";
-import { useLocale } from "next-intl";
 
+/** One cart line (product or configured pack), priced by /api/cart/pricing. */
 export default function CartItem({
   item,
   updateQuantity,
-  removeFromCart,
-  t,
-}: any) {
+  onRemove,
+}: {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  item: any;
+  updateQuantity: (key: string, quantity: number) => void;
+  onRemove: (key: string) => void;
+}) {
   const locale = useLocale();
+  const t = useTranslations("CartDrawer");
+  const tc = useTranslations("Cart");
+  const { getPackImage, getPackName } = useStoreData();
   const isProduct = item.type === "product";
 
-  const unitPrice = isProduct
-    ? (item.unit_price ?? item.product?.price ?? 0)
-    : item.total;
-  
-  const basePrice = isProduct
-    ? (item.base_price ?? item.product?.price ?? 0)
-    : (item.base_total ?? item.total);
-
+  const unitPrice = isProduct ? (item.unit_price ?? item.product?.price ?? 0) : item.total;
   // PRO discount: shown for products and packs (base_total = pack retail price)
+  const basePrice = isProduct ? (item.base_price ?? item.product?.price ?? 0) : (item.base_total ?? item.total);
   const hasDiscount = basePrice > unitPrice;
-  const { getPackImage, getPackName } = useStoreData();
-  const packName = isProduct ? "" : getPackName(item.slug, locale);
-  const imageSrc = isProduct ? item.product?.image || "/images/box.png" : getPackImage(item.slug);
-  
-  const key = isProduct ? item.product_id : item.id;
+  const discountPercent = hasDiscount ? Math.round((1 - unitPrice / basePrice) * 100) : 0;
+
+  const key: string = isProduct ? item.product_id : item.id;
+  const name: string = isProduct ? item.product?.name || t("product") : getPackName(item.slug, locale);
+  const imageSrc: string | undefined = isProduct ? item.product?.image || "/images/box.png" : getPackImage(item.slug);
   const packProducts = !isProduct && Array.isArray(item.products) ? item.products : [];
 
   return (
     <motion.li
-      initial={{ opacity: 0, y: 20 }}
+      layout
+      initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -20 }}
-      className="bg-white shadow-sm rounded-xl p-4 sm:p-5 border border-gray-100 hover:border-orange-100 transition-colors"
+      exit={{ opacity: 0, x: -24, transition: { duration: 0.18 } }}
+      className="py-5 first:pt-0 last:pb-0"
     >
-      {/* ---- CONTAINER ---- */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-
-        {/* ---- LEFT SIDE (IMAGE + TEXT) ---- */}
-        <div className="flex gap-4">
+      <div className="flex gap-4 sm:gap-5">
+        {/* Square crop of often landscape photos (packs are 2:1): the file is picked for the
+            cropped width (sizes), otherwise it gets upscaled and blurry */}
+        <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-2xl bg-gray-50 ring-1 ring-gray-100 sm:h-24 sm:w-24">
           {imageSrc ? (
-            // Square crop (object-cover) of often landscape photos (packs are 2:1): the file must be
-            // picked for the cropped width, not the box width, otherwise it gets upscaled and blurry
-            <div className="relative shrink-0 overflow-hidden rounded-lg bg-gray-50 w-20 h-20 sm:w-[90px] sm:h-[90px]">
-              <Image
-                src={imageSrc}
-                alt={isProduct ? item.product?.name || "" : packName}
-                fill
-                sizes="270px"
-                className="object-cover"
-              />
-            </div>
+            <Image
+              src={imageSrc}
+              alt={name}
+              fill
+              sizes="288px"
+              className={isProduct ? "object-contain p-2" : "object-cover"}
+            />
           ) : (
-            <div className="shrink-0 animate-pulse rounded-lg bg-gray-100 w-20 h-20 sm:w-[90px] sm:h-[90px]" />
+            <div className="h-full w-full animate-pulse bg-gray-100" />
           )}
-
-          <div className="flex flex-col justify-center">
-            <p className="font-semibold text-base sm:text-lg leading-tight">
-              {isProduct ? item.product?.name : packName}
-            </p>
-
-            {!isProduct && (
-              <div className="mt-2 flex flex-wrap gap-2 text-xs text-gray-600">
-                <span className="rounded-md bg-orange-50 px-2 py-1 text-orange-700">
-                  {item.surface} m²
-                </span>
-                <span className="rounded-md bg-gray-50 px-2 py-1">
-                  Pas {item.pasDePose} cm
-                </span>
-                <span className="rounded-md bg-gray-50 px-2 py-1">
-                  {item.tuyauType}
-                </span>
-                {item.calepinage && (
-                  <span className="rounded-md bg-gray-50 px-2 py-1">
-                    Calepinage
-                  </span>
-                )}
-              </div>
-            )}
-          </div>
         </div>
 
-        {/* ---- RIGHT SIDE (CONTROLS) ---- */}
-        <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+        <div className="flex min-w-0 flex-1 flex-col">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <p className="line-clamp-2 font-semibold leading-snug text-gray-900 sm:text-lg">{name}</p>
 
-          {/* Quantity + price */}
-          <div className="flex items-center justify-between sm:justify-end gap-3 w-full sm:w-auto">
-            <InputNumber
-              min={1}
-              size="middle"
-              value={item.quantity}
-              onChange={(val) =>
-                updateQuantity(key, val ? Number(val) : 1)
-              }
-            />
-            <div className="min-w-[125px] text-right">
-              {/* Prix final */}
+              {isProduct ? (
+                <p className="mt-1 text-xs text-gray-500">
+                  {t("unitPrice")} :{" "}
+                  <Price exclVat={unitPrice} className="font-medium text-gray-600" labelClassName="font-normal text-gray-400" />
+                </p>
+              ) : (
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  <span className="rounded-full bg-orange-50 px-2.5 py-0.5 text-xs font-semibold text-orange-700">
+                    {item.surface} m²
+                  </span>
+                  <span className="rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-600">
+                    {tc("spacing", { value: item.pasDePose })}
+                  </span>
+                  <span className="rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-600">
+                    {t("pipe")} {item.tuyauType}
+                  </span>
+                  {item.calepinage && (
+                    <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700">
+                      {tc("layout.title")}
+                    </span>
+                  )}
+                </div>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => onRemove(key)}
+              aria-label={`${t("remove")} : ${name}`}
+              title={t("remove")}
+              className="-mr-2 -mt-1 grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-full text-gray-400 transition hover:bg-red-50 hover:text-red-600"
+            >
+              <Trash2 className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+
+          <div className="mt-auto flex flex-wrap items-end justify-between gap-3 pt-4">
+            <div className="flex items-center gap-2">
+              <QuantityStepper
+                quantity={item.quantity}
+                onChange={(next) => updateQuantity(key, next)}
+                labels={{ decrease: t("decrease"), increase: t("increase") }}
+              />
+              {hasDiscount && discountPercent > 0 && (
+                <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-100">
+                  −{discountPercent} % PRO
+                </span>
+              )}
+            </div>
+
+            <div className="text-right">
               <Price
                 exclVat={unitPrice}
                 quantity={item.quantity}
                 // A pack's TVAC is the sum of its TVAC lines
                 inclVatCents={isProduct ? undefined : packInclVatCents(packProducts, item.quantities)}
-                className="block font-semibold text-lg text-orange-600"
-                labelClassName="block text-xs font-medium text-gray-500"
+                className="block text-lg font-bold text-gray-950"
+                labelClassName="block text-[11px] font-normal text-gray-400"
               />
-
-              {/* Prix de base barré */}
               {hasDiscount && (
                 <Price
                   exclVat={basePrice}
@@ -126,29 +138,17 @@ export default function CartItem({
               )}
             </div>
           </div>
-
-          {/* Remove */}
-          <Button
-            danger
-            size="small"
-            icon={<Trash2 className="h-4 w-4" />}
-            className="self-start sm:self-auto"
-            onClick={() => removeFromCart(key)}
-          >
-            {t("remove")}
-          </Button>
         </div>
       </div>
 
-      {/* ---- PACK DETAILS ---- */}
       {!isProduct && packProducts.length > 0 && (
-        <div className="mt-4 space-y-3">
+        <div className="mt-4 space-y-2 sm:pl-[116px]">
           <PackContentsPreview pack={item} />
           <Link
             href={`/${locale}/packs/${item.slug}?packId=${item.id}`}
-            className="inline-flex items-center gap-2 rounded-lg border border-orange-200 bg-white px-3 py-2 text-sm font-medium text-orange-700 transition hover:border-orange-300 hover:bg-orange-50"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-orange-700 transition hover:text-orange-800"
           >
-            <Edit3 className="h-4 w-4" />
+            <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
             {t("editPack")}
           </Link>
         </div>

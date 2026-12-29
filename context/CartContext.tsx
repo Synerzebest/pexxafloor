@@ -54,6 +54,8 @@ type CartContextType = {
   closeCart: () => void;
   addToCart: (item: CartItem) => void;
   removeFromCart: (id: string) => void;
+  /** Puts a removed line back where it was ("Undo"), unchanged */
+  restoreItem: (item: CartItem, index: number) => void;
   updateQuantity: (id: string, newQty: number) => void;
   clearCart: () => void;
 };
@@ -153,6 +155,16 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     setItems((prev) => prev.filter((i) => i.type === "product" ? i.product_id !== id : i.id !== id));
   }
 
+  const restoreItem = (item: CartItem, index: number) => {
+    setItems((prev) => {
+      const key = item.type === "product" ? item.product_id : item.id;
+      if (prev.some((i) => (i.type === "product" ? i.product_id : i.id) === key)) return prev;
+      const next = [...prev];
+      next.splice(Math.min(Math.max(index, 0), next.length), 0, item);
+      return next;
+    });
+  };
+
   const updateQuantity = (id: string, newQty: number) => {
     setItems((prev) =>
       prev.map((i) => {
@@ -173,7 +185,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <CartContext.Provider value={{ items, hydrated, isOpen, openCart, closeCart, addToCart, removeFromCart, updateQuantity, clearCart }}>
+    <CartContext.Provider value={{ items, hydrated, isOpen, openCart, closeCart, addToCart, removeFromCart, restoreItem, updateQuantity, clearCart }}>
       {children}
     </CartContext.Provider>
   );
